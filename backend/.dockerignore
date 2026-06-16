@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+*.pyc
+.env
+app/models/models-ml
+uploads
+model_cache
+.pytest_cache
+.mypy_cache
+.ruff_cache

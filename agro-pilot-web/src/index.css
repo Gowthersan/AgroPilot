@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 20% 96%;
+    --foreground: 150 40% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 150 40% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 150 40% 11%;
+    --primary: 100 55% 20%;
+    --primary-foreground: 40 20% 96%;
+    --secondary: 100 12% 90%;
+    --secondary-foreground: 150 40% 11%;
+    --muted: 100 12% 90%;
+    --muted-foreground: 100 18% 32%;
+    --accent: 25 55% 54%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 100 12% 85%;
+    --input: 100 12% 85%;
+    --ring: 100 55% 20%;
+    --radius: 0.625rem;
+    --sidebar-background: 40 20% 96%;
+    --sidebar-foreground: 150 40% 11%;
+    --sidebar-primary: 100 55% 20%;
+    --sidebar-primary-foreground: 40 20% 96%;
+    --sidebar-accent: 100 12% 90%;
+    --sidebar-accent-foreground: 150 40% 11%;
+    --sidebar-border: 100 12% 85%;
+    --sidebar-ring: 100 55% 20%;
+  }
+
+  body {
+    @apply bg-sun-bleached text-deep-canopy font-body;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+
+  * {
+    @apply border-border;
+  }
+}
+
+@layer components {
+  .section-container {
+    @apply w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Crop Scanner Visualizer Animations */
+@keyframes scanReveal {
+  0% {
+    top: 0%;
+    opacity: 1;
+    box-shadow: 0 0 15px 4px rgba(201, 123, 73, 0.6);
+  }
+  50% {
+    top: 100%;
+    box-shadow: 0 0 15px 4px rgba(201, 123, 73, 0.6);
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+    box-shadow: 0 0 15px 4px rgba(201, 123, 73, 0);
+  }
+}
+
+.crop-scanner-container.is-scanning .crop-scan-line {
+  animation: scanReveal 4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.crop-scanner-container.is-scanning .crop-leaf-source {
+  opacity: 1;
+  filter: grayscale(0%) sepia(0%) hue-rotate(0deg) brightness(1.1);
+  transition: opacity 3.5s ease, filter 3.5s ease;
+}
+
+/* Harvest Data Grid Animations */
+.agri-data-grid.is-active .agri-yield-bar {
+  width: var(--target-width);
+  transition: width 2.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.agri-data-grid.is-active .agri-cell {
+  background: #F7F4F0;
+  color: #0F281E;
+  transition: background 0.8s ease, color 0.8s ease;
+}
+
+.agri-data-grid.is-active .agri-grid-row:nth-child(1) .agri-cell {
+  transition-delay: 0s;
+}
+.agri-data-grid.is-active .agri-grid-row:nth-child(2) .agri-cell {
+  transition-delay: 0.15s;
+}
+.agri-data-grid.is-active .agri-grid-row:nth-child(3) .agri-cell {
+  transition-delay: 0.3s;
+}
+.agri-data-grid.is-active .agri-grid-row:nth-child(4) .agri-cell {
+  transition-delay: 0.45s;
+}
+.agri-data-grid.is-active .agri-grid-row:nth-child(5) .agri-cell {
+  transition-delay: 0.6s;
+}
+
+/* User Pathway Styles */
+.pathway-node.is-active .pathway-dot::after {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.pathway-node.is-active .pathway-label {
+  opacity: 1;
+  font-weight: 600;
+}
+
+/* Innovation pulsing circles */
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+}
+
+.pulse-circle {
+  animation: pulseRing 3s ease-in-out infinite;
+}
+
+.pulse-circle:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.pulse-circle:nth-child(3) {
+  animation-delay: 1s;
+}
+
+/* Mosaic hover caption */
+.mosaic-item:hover .mosaic-caption {
+  transform: translateY(0);
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Hide scrollbar but keep functionality */
+body::-webkit-scrollbar {
+  width: 8px;
+}
+
+body::-webkit-scrollbar-track {
+  background: #F7F4F0;
+}
+
+body::-webkit-scrollbar-thumb {
+  background: #4A6B36;
+  border-radius: 4px;
+}
+
+body::-webkit-scrollbar-thumb:hover {
+  background: #2D5016;
+}

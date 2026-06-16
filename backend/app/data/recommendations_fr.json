@@ -1,0 +1,82 @@
+{
+  "healthy": [
+    {
+      "priority": "medium",
+      "action": "Continuer la surveillance hebdomadaire",
+      "reason": "Détecter rapidement une évolution des symptômes"
+    },
+    {
+      "priority": "low",
+      "action": "Maintenir une bonne nutrition et éviter l'excès d'eau",
+      "reason": "Réduire les stress qui favorisent les maladies"
+    }
+  ],
+  "cassava_disease": [
+    {
+      "priority": "high",
+      "action": "Isoler les plants fortement suspects",
+      "reason": "Limiter la propagation dans la parcelle"
+    },
+    {
+      "priority": "medium",
+      "action": "Éviter d'utiliser les boutures issues de plants suspects",
+      "reason": "Réduire le risque de transmission"
+    },
+    {
+      "priority": "medium",
+      "action": "Reprendre une photo dans 48 à 72h",
+      "reason": "Confirmer l'évolution des symptômes"
+    }
+  ],
+  "rust": [
+    {
+      "priority": "high",
+      "action": "Retirer ou marquer les feuilles très atteintes",
+      "reason": "Réduire la pression d'inoculum"
+    },
+    {
+      "priority": "medium",
+      "action": "Améliorer l'aération entre les plants",
+      "reason": "Limiter l'humidité favorable à la rouille"
+    },
+    {
+      "priority": "medium",
+      "action": "Demander confirmation avant tout traitement chimique",
+      "reason": "Adapter la décision au stade de culture et aux produits autorisés localement"
+    }
+  ],
+  "blight": [
+    {
+      "priority": "high",
+      "action": "Surveiller rapidement l'extension des taches sur plusieurs plants",
+      "reason": "Les maladies de type brûlure peuvent progresser vite en conditions humides"
+    },
+    {
+      "priority": "medium",
+      "action": "Éviter l'arrosage sur le feuillage",
+      "reason": "Réduire la durée d'humectation des feuilles"
+    },
+    {
+      "priority": "medium",
+      "action": "Consulter un technicien agricole si les symptômes progressent",
+      "reason": "Confirmer la maladie et choisir une intervention adaptée"
+    }
+  ],
+  "generic_disease": [
+    {
+      "priority": "high",
+      "action": "Observer d'autres feuilles et plants de la parcelle",
+      "reason": "Vérifier si le problème est isolé ou en propagation"
+    },
+    {
+      "priority": "medium",
+      "action": "Reprendre une photo nette en lumière naturelle",
+      "reason": "Améliorer la fiabilité du prochain diagnostic"
+    },
+    {
+      "priority": "medium",
+      "action": "Noter l'évolution des symptômes pendant 2 à 3 jours",
+      "reason": "Aider un technicien à confirmer le diagnostic"
+    }
+  ]
+}

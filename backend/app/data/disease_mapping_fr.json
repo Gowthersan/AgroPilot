@@ -1,0 +1,119 @@
+{
+  "cassava_mosaic_disease": {
+    "display_name_fr": "Suspicion de mosaïque du manioc",
+    "severity": "moderate",
+    "recommendation_key": "cassava_disease",
+    "observed_symptoms": [
+      "Décoloration irrégulière",
+      "Motifs en mosaïque possibles",
+      "Feuilles à surveiller"
+    ],
+    "possible_causes": [
+      "Infection virale",
+      "Propagation par boutures infectées",
+      "Pression de ravageurs vecteurs"
+    ]
+  },
+  "cassava_bacterial_blight": {
+    "display_name_fr": "Suspicion de bactériose du manioc",
+    "severity": "high",
+    "recommendation_key": "cassava_disease",
+    "observed_symptoms": ["Taches foliaires", "Jaunissement possible", "Nécroses possibles"],
+    "possible_causes": ["Bactérie foliaire", "Humidité élevée", "Propagation par matériel végétal"]
+  },
+  "cassava_brown_streak_disease": {
+    "display_name_fr": "Suspicion de striure brune du manioc",
+    "severity": "high",
+    "recommendation_key": "cassava_disease"
+  },
+  "cassava_green_mottle": {
+    "display_name_fr": "Suspicion de marbrure verte du manioc",
+    "severity": "moderate",
+    "recommendation_key": "cassava_disease"
+  },
+  "cassava_healthy": {
+    "display_name_fr": "Manioc apparemment sain",
+    "severity": "none",
+    "recommendation_key": "healthy"
+  },
+  "corn_common_rust": {
+    "display_name_fr": "Rouille commune du maïs",
+    "severity": "moderate",
+    "recommendation_key": "rust"
+  },
+  "corn_northern_leaf_blight": {
+    "display_name_fr": "Helminthosporiose du maïs",
+    "severity": "high",
+    "recommendation_key": "blight"
+  },
+  "corn_healthy": {
+    "display_name_fr": "Maïs apparemment sain",
+    "severity": "none",
+    "recommendation_key": "healthy"
+  },
+  "tomato_late_blight": {
+    "display_name_fr": "Suspicion de mildiou de la tomate",
+    "severity": "high",
+    "recommendation_key": "blight"
+  },
+  "tomato_early_blight": {
+    "display_name_fr": "Alternariose de la tomate",
+    "severity": "moderate",
+    "recommendation_key": "blight"
+  },
+  "tomato_bacterial_spot": {
+    "display_name_fr": "Tache bactérienne de la tomate",
+    "severity": "moderate",
+    "recommendation_key": "generic_disease"
+  },
+  "tomato_healthy": {
+    "display_name_fr": "Tomate apparemment saine",
+    "severity": "none",
+    "recommendation_key": "healthy"
+  },
+  "potato_late_blight": {
+    "display_name_fr": "Suspicion de mildiou de la pomme de terre",
+    "severity": "high",
+    "recommendation_key": "blight"
+  },
+  "potato_early_blight": {
+    "display_name_fr": "Alternariose de la pomme de terre",
+    "severity": "moderate",
+    "recommendation_key": "blight"
+  },
+  "potato_healthy": {
+    "display_name_fr": "Pomme de terre apparemment saine",
+    "severity": "none",
+    "recommendation_key": "healthy"
+  },
+  "rice_leaf_blast": {
+    "display_name_fr": "Pyriculariose du riz",
+    "severity": "high",
+    "recommendation_key": "blight"
+  },
+  "rice_brown_spot": {
+    "display_name_fr": "Tache brune du riz",
+    "severity": "moderate",
+    "recommendation_key": "generic_disease"
+  },
+  "rice_healthy": {
+    "display_name_fr": "Riz apparemment sain",
+    "severity": "none",
+    "recommendation_key": "healthy"
+  },
+  "wheat_brown_rust": {
+    "display_name_fr": "Rouille brune du blé",
+    "severity": "moderate",
+    "recommendation_key": "rust"
+  },
+  "wheat_yellow_rust": {
+    "display_name_fr": "Rouille jaune du blé",
+    "severity": "high",
+    "recommendation_key": "rust"
+  },
+  "wheat_healthy": {
+    "display_name_fr": "Blé apparemment sain",
+    "severity": "none",
+    "recommendation_key": "healthy"
+  }
+}

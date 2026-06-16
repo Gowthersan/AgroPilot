@@ -1,0 +1,29 @@
+{
+  "cropnet_cassava": {
+    "provider": "TensorFlow SavedModel local",
+    "model_path_env": "CASSAVA_MODEL_PATH",
+    "default_model_path": "app/models/models-ml/01-cropnet-cassava",
+    "supported_crops": ["manioc", "cassava"],
+    "role": "primary cassava disease classifier"
+  },
+  "hf_resnet_plant_disease": {
+    "provider": "Hugging Face local",
+    "model_path_env": "GENERAL_RESNET_MODEL_PATH",
+    "default_model_path": "app/models/models-ml/02-agri-plant-disease-resnet50",
+    "supported_crops": ["maïs", "tomate", "pomme de terre", "poivron", "raisin", "pomme"],
+    "role": "general PlantVillage disease classifier"
+  },
+  "vit_crop_leaf_diseases": {
+    "provider": "Hugging Face local",
+    "model_path_env": "VIT_MODEL_PATH",
+    "default_model_path": "app/models/models-ml/03-crop-leaf-diseases-vit",
+    "supported_crops": ["maïs", "pomme de terre", "riz", "blé"],
+    "role": "secondary or fallback crop leaf classifier"
+  },
+  "mock_plant_disease": {
+    "provider": "AgroPilot",
+    "model_path": "mock://agropilot/mock-plant-disease",
+    "supported_crops": ["fallback"],
+    "role": "deterministic fallback for MVP continuity"
+  }
+}

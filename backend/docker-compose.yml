@@ -1,0 +1,21 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agropilot-api
+    env_file:
+      - .env
+    environment:
+      MODEL_BASE_DIR: /app/app/models/models-ml
+      CASSAVA_MODEL_PATH: /app/app/models/models-ml/01-cropnet-cassava
+      GENERAL_RESNET_MODEL_PATH: /app/app/models/models-ml/02-agri-plant-disease-resnet50
+      VIT_MODEL_PATH: /app/app/models/models-ml/03-crop-leaf-diseases-vit
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./app/models/models-ml:/app/app/models/models-ml:ro
+    restart: unless-stopped

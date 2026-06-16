@@ -1,0 +1,94 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Build and packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+wheelhouse/
+
+# Test, lint, type and coverage caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Logs and runtime files
+*.log
+logs/
+*.pid
+*.seed
+*.sqlite
+*.sqlite3
+*.db
+tmp/
+temp/
+
+# Uploads and generated media
+uploads/*
+!uploads/.gitkeep
+
+# Local ML models and model caches
+app/models/models-ml/*
+!app/models/models-ml/.gitkeep
+model_cache/
+.cache/
+huggingface/
+torch_cache/
+tensorflow_cache/
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.onnx
+*.tflite
+*.h5
+*.keras
+saved_model.pb
+variables/
+
+# Docker and local compose overrides
+docker-compose.override.yml
+.docker/
+.agents/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Tool-specific local state
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/

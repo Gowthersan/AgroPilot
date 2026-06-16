@@ -1,0 +1,8 @@
+{
+  "none": 92,
+  "low": 76,
+  "moderate": 58,
+  "high": 38,
+  "critical": 22,
+  "unknown": 60
+}

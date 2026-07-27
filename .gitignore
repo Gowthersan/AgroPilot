@@ -76,6 +76,8 @@ coverage/
 .turbo/
 .parcel-cache/
 storybook-static/
+playwright-report/
+test-results/
 
 # Expo and React Native
 **/.expo/
@@ -88,6 +90,7 @@ haste-map-*
 *.bundle
 web-build/
 expo-env.d.ts
+eas-build-*.tar.gz
 agri-pilot/ios/
 agri-pilot/android/
 agri-pilot/.kotlin/
@@ -146,6 +149,8 @@ htmlcov/
 *.sqlite
 *.sqlite3
 *.db
+*.db-shm
+*.db-wal
 tmp/
 temp/
 .cache/
@@ -173,6 +178,11 @@ variables/
 # Docker local state
 docker-compose.override.yml
 .docker/
+
+# Local tool state
+.serverless/
+.vercel/
+.netlify/
 
 # Misc generated artifacts
 *.tmp

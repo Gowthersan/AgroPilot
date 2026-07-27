@@ -15,6 +15,8 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
+import { AuthSessionListener } from "@/components/auth/auth-session-listener";
+import { OfflineBanner } from "@/components/network/offline-banner";
 import { queryClient } from "@/lib/query-client";
 
 SplashScreen.preventAutoHideAsync();
@@ -66,6 +68,8 @@ export default function RootLayout() {
             <Stack.Screen name="diseases/index" />
             <Stack.Screen name="diseases/[id]" />
           </Stack>
+          <AuthSessionListener />
+          <OfflineBanner />
           <StatusBar style="light" />
         </ThemeProvider>
       </QueryClientProvider>

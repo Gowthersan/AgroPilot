@@ -156,6 +156,7 @@ export const assistantSeedMessages: AssistantMessage[] = [
   {
     id: "welcome",
     role: "assistant",
-    content: "Bonjour Morel. Je peux expliquer un diagnostic, preparer une action terrain ou t'aider a prioriser les cultures a surveiller.",
+    content:
+      "Bonjour. Je peux expliquer votre dernier diagnostic, comparer des symptômes ou vous aider à préparer une action terrain. Décrivez simplement ce que vous observez.",
   },
 ];

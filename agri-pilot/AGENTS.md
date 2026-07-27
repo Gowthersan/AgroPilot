@@ -88,6 +88,13 @@
 - Verifier qu'aucun secret, log sensible ou changement natif genere inutile n'est inclus.
 - Ne pas declarer le travail termine sans indiquer les controles executes et leurs resultats.
 
+## Observabilite API en developpement
+- Ne pas journaliser dans Expo le payload complet des diagnostics ML ni `model.raw_output`;
+  ces donnees detaillees restent dans les logs du backend.
+- Conserver `X-Request-ID` et l'identifiant d'instance backend dans les logs reseau afin de
+  correler Expo avec les logs FastAPI.
+- Rediger les secrets, JWT, mots de passe et champs sensibles avant tout `console.log`.
+
 ## Commit Attribution
 - Tout commit produit par un agent doit inclure:
 

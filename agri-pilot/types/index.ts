@@ -13,6 +13,9 @@ export type Crop = {
   lastAnalysis: string;
   imageUrl: string;
   recommendations: string[];
+  modelSignal?: string;
+  scientificName?: string;
+  localName?: string;
 };
 
 export type Disease = {
@@ -57,8 +60,4 @@ export type WeatherInsight = {
   advice: string;
 };
 
-export type AssistantMessage = {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-};
+export type { AssistantMessage } from "@/types/assistant/assistant";

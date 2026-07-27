@@ -1,21 +1,23 @@
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useEffect } from "react";
 import { colors, radii } from "@/lib/theme";
 
 export function ScanFrame() {
+  const { width } = useWindowDimensions();
   const progress = useSharedValue(0);
+  const frameHeight = Math.max(205, Math.min(280, width * 0.68));
 
   useEffect(() => {
     progress.value = withRepeat(withTiming(1, { duration: 1600 }), -1, true);
   }, [progress]);
 
   const scanLineStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: progress.value * 230 }],
+    transform: [{ translateY: progress.value * (frameHeight - 50) }],
   }));
 
   return (
-    <View pointerEvents="none" style={styles.frame}>
+    <View pointerEvents="none" style={[styles.frame, { height: frameHeight }]}>
       <View style={[styles.corner, styles.topLeft]} />
       <View style={[styles.corner, styles.topRight]} />
       <View style={[styles.corner, styles.bottomLeft]} />
@@ -29,7 +31,7 @@ const styles = StyleSheet.create({
   frame: {
     alignSelf: "center",
     borderRadius: radii.xl,
-    height: 280,
+    maxWidth: 430,
     overflow: "hidden",
     width: "82%",
   },

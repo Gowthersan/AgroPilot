@@ -1,3 +1,4 @@
+import { Bot } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 import { AppText } from "@/components/agropilot/app-text";
 import { colors, radii } from "@/lib/theme";
@@ -8,8 +9,18 @@ export function AIMessageBubble({ message }: { message: AssistantMessage }) {
 
   return (
     <View style={[styles.row, fromUser && styles.rowRight]}>
+      {!fromUser ? (
+        <View style={styles.avatar}>
+          <Bot color={colors.black} size={14} />
+        </View>
+      ) : null}
       <View style={[styles.bubble, fromUser ? styles.userBubble : styles.assistantBubble]}>
-        <AppText tone={fromUser ? "dark" : "light"} weight="medium" style={styles.text}>
+        <AppText
+          selectable
+          tone={fromUser ? "dark" : "light"}
+          weight="medium"
+          style={styles.text}
+        >
           {message.content}
         </AppText>
       </View>
@@ -19,15 +30,17 @@ export function AIMessageBubble({ message }: { message: AssistantMessage }) {
 
 const styles = StyleSheet.create({
   row: {
+    alignItems: "flex-end",
     flexDirection: "row",
-    marginBottom: 12,
+    gap: 8,
   },
   rowRight: {
     justifyContent: "flex-end",
   },
   bubble: {
+    borderCurve: "continuous",
     borderRadius: radii.lg,
-    maxWidth: "82%",
+    maxWidth: "86%",
     padding: 14,
   },
   assistantBubble: {
@@ -39,6 +52,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   text: {
+    fontSize: 13,
     lineHeight: 20,
+  },
+  avatar: {
+    alignItems: "center",
+    backgroundColor: colors.primary,
+    borderRadius: 14,
+    height: 28,
+    justifyContent: "center",
+    width: 28,
   },
 });

@@ -1,5 +1,5 @@
-import { Redirect } from "expo-router";
+import { SessionBootstrapScreen } from "@/screens/auth/session-bootstrap-screen";
 
 export default function IndexRoute() {
-  return <Redirect href="/(auth)/welcome" />;
+  return <SessionBootstrapScreen />;
 }

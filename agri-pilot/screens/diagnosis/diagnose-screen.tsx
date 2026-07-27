@@ -1,35 +1,58 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
-import { Image as ExpoImage } from "expo-image";
-import { Camera, Images, RotateCcw, Send } from "lucide-react-native";
-import { useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { RefreshCw } from "lucide-react-native";
+import { useEffect, useRef, useState } from "react";
+import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { AppText } from "@/components/agropilot/app-text";
-import { AnimatedPulseButton } from "@/components/agropilot/animated-pulse-button";
 import { GlassCard } from "@/components/cards/glass-card";
-import { ScanFrame } from "@/components/camera/scan-frame";
+import { DiagnosisCameraArea } from "@/components/diagnosis/diagnosis-camera-area";
+import { DiagnosisCaptureActions } from "@/components/diagnosis/diagnosis-capture-actions";
+import { DiagnosisContextSection } from "@/components/diagnosis/diagnosis-context-section";
+import { DiagnosisCropSection } from "@/components/diagnosis/diagnosis-crop-section";
+import { DiagnosisIntro } from "@/components/diagnosis/diagnosis-intro";
+import { DiagnosisReadinessCard } from "@/components/diagnosis/diagnosis-readiness-card";
 import { AgroGradientBackground } from "@/components/layout/agro-gradient-background";
 import { PremiumButton } from "@/components/ui/premium-button";
-import { images } from "@/lib/assets";
+import { useCropsQuery } from "@/hooks/crops/use-crops";
+import { getApiErrorCopy } from "@/lib/api-error";
 import { colors, radii } from "@/lib/theme";
+import { useAppStore } from "@/store/use-app-store";
+import type { LocalDiagnosisImage } from "@/types/diagnosis/diagnosis";
+import { cameraUriToLocalImage, imagePickerAssetToLocalImage } from "@/utils/diagnosis/local-image";
 
 export function DiagnoseScreen() {
+  const { fontScale, width } = useWindowDimensions();
   const cameraRef = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
-  const [mode, setMode] = useState<"identifier" | "diagnostic">("diagnostic");
-  const [imageUris, setImageUris] = useState<string[]>([]);
+  const [image, setImage] = useState<LocalDiagnosisImage | undefined>();
+  const [notes, setNotes] = useState("");
+  const [selectedCropId, setSelectedCropId] = useState<string | undefined>();
+  const [symptoms, setSymptoms] = useState("");
+  const { data: crops = [], error, isFetching, refetch } = useCropsQuery();
+  const setPendingDiagnosis = useAppStore((state) => state.setPendingDiagnosis);
+  const selectedCrop = crops.find((crop) => crop.id === selectedCropId);
+  const canAnalyze = Boolean(image && selectedCrop);
   const canUseCamera = permission?.granted;
+  const errorCopy = error ? getApiErrorCopy(error, "crop") : undefined;
+  const compactLayout = width < 390 || fontScale > 1.12;
+  const panelWidth = Math.min(width - (compactLayout ? 24 : 36), 720);
+
+  useEffect(() => {
+    if (!selectedCropId && crops[0]) {
+      setSelectedCropId(crops[0].id);
+    }
+  }, [crops, selectedCropId]);
 
   async function pickImage() {
     const result = await ImagePicker.launchImageLibraryAsync({
       allowsMultipleSelection: false,
-      quality: 0.78,
       mediaTypes: ["images"],
+      quality: 0.82,
     });
 
     if (!result.canceled) {
-      setImageUris((current) => [...current, result.assets[0].uri].slice(0, 3));
+      setImage(imagePickerAssetToLocalImage(result.assets[0]));
     }
   }
 
@@ -39,158 +62,97 @@ export function DiagnoseScreen() {
       return;
     }
 
-    const photo = await cameraRef.current?.takePictureAsync({ quality: 0.75 });
+    const photo = await cameraRef.current?.takePictureAsync({ quality: 0.78 });
     if (photo?.uri) {
-      setImageUris((current) => [...current, photo.uri].slice(0, 3));
+      setImage(cameraUriToLocalImage(photo.uri));
     }
   }
 
   function startDiagnosis() {
-    router.push({
-      pathname: "/diagnosis/loading",
-      params: { images: imageUris.join("|") },
+    if (!image || !selectedCrop) {
+      return;
+    }
+
+    setPendingDiagnosis({
+      cropId: selectedCrop.id,
+      cropName: selectedCrop.name,
+      image,
+      location: selectedCrop.location,
+      notes,
+      plotName: selectedCrop.plot,
+      selectedModel: selectedCrop.modelSignal,
+      symptoms,
     });
+    router.push("/diagnosis/loading");
   }
 
   return (
     <AgroGradientBackground safe={false}>
-      <View style={styles.cameraArea}>
-        {canUseCamera ? (
-          <CameraView ref={cameraRef} facing="back" style={StyleSheet.absoluteFill} />
-        ) : (
-          <ExpoImage source={{ uri: images.healthyLeaf }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={2} />
-        )}
-        <View style={styles.overlay} />
-        <View style={styles.topBar}>
-          <Pressable accessibilityRole="button" onPress={requestPermission} style={styles.roundButton}>
-            <RotateCcw color={colors.black} size={18} />
-          </Pressable>
-          <View style={styles.modePill}>
-            <Pressable onPress={() => setMode("identifier")} style={[styles.modeButton, mode === "identifier" && styles.modeActive]}>
-              <AppText tone={mode === "identifier" ? "dark" : "light"} weight="bold" style={styles.modeText}>
-                Identifier
+      <ScrollView
+        contentContainerStyle={styles.content}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <DiagnosisCameraArea cameraRef={cameraRef} canUseCamera={canUseCamera} imageUri={image?.uri} />
+
+        <GlassCard style={[styles.panel, { width: panelWidth }]}>
+          <DiagnosisIntro compact={compactLayout} />
+
+          <DiagnosisCaptureActions
+            canAnalyze={canAnalyze}
+            hasImage={Boolean(image)}
+            onAnalyze={startDiagnosis}
+            onCapture={captureImage}
+            onPickImage={pickImage}
+          />
+
+          {errorCopy ? (
+            <View style={styles.errorCard}>
+              <AppText selectable weight="bold">
+                {errorCopy.message}
               </AppText>
-            </Pressable>
-            <Pressable onPress={() => setMode("diagnostic")} style={[styles.modeButton, mode === "diagnostic" && styles.modeActive]}>
-              <AppText tone={mode === "diagnostic" ? "dark" : "light"} weight="bold" style={styles.modeText}>
-                Diagnostiquer
-              </AppText>
-            </Pressable>
-          </View>
-        </View>
-        <View style={styles.center}>
-          <ScanFrame />
-          <AppText weight="bold" style={styles.scanText}>
-            Cadrez la feuille ou la zone malade
-          </AppText>
-        </View>
-        <View style={styles.thumbnails}>
-          {imageUris.map((uri) => (
-            <ExpoImage key={uri} source={{ uri }} style={styles.thumbnail} contentFit="cover" />
-          ))}
-        </View>
-        <View style={styles.controls}>
-          <PremiumButton icon={<Images color={colors.cream} size={18} />} label="Importer" variant="ghost" onPress={pickImage} />
-          <AnimatedPulseButton accessibilityLabel="Capturer une photo" onPress={captureImage}>
-            <Camera color={colors.black} size={30} />
-          </AnimatedPulseButton>
-          <PremiumButton icon={<Send color={colors.black} size={18} />} label="Analyser" onPress={startDiagnosis} />
-        </View>
-        {!canUseCamera ? (
-          <GlassCard style={styles.permissionCard}>
-            <AppText weight="bold">Caméra non autorisée</AppText>
-            <AppText tone="muted" style={styles.permissionText}>
-              Autorisez la caméra ou importez une image pour tester le diagnostic IA.
-            </AppText>
-          </GlassCard>
-        ) : null}
-      </View>
+              <PremiumButton icon={<RefreshCw color={colors.black} size={18} />} label={errorCopy.action} onPress={() => refetch()} />
+            </View>
+          ) : (
+            <DiagnosisCropSection
+              crops={crops}
+              isFetching={isFetching}
+              onSelect={setSelectedCropId}
+              selectedCrop={selectedCrop}
+              selectedCropId={selectedCropId}
+            />
+          )}
+
+          <DiagnosisContextSection
+            notes={notes}
+            onNotesChange={setNotes}
+            onSymptomsChange={setSymptoms}
+            symptoms={symptoms}
+          />
+
+          <DiagnosisReadinessCard canAnalyze={canAnalyze} cropName={selectedCrop?.name} />
+        </GlassCard>
+      </ScrollView>
     </AgroGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  cameraArea: {
-    flex: 1,
-    justifyContent: "space-between",
-    padding: 22,
-    paddingBottom: 126,
-    paddingTop: 62,
-  },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(5,10,4,0.28)",
-  },
-  topBar: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  roundButton: {
-    alignItems: "center",
-    backgroundColor: "rgba(248,250,245,0.9)",
-    borderRadius: 22,
-    height: 44,
-    justifyContent: "center",
-    width: 44,
-  },
-  modePill: {
-    backgroundColor: "rgba(5,10,4,0.54)",
-    borderColor: "rgba(248,250,245,0.18)",
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    flex: 1,
-    flexDirection: "row",
-    gap: 4,
-    marginLeft: 18,
-    padding: 4,
-  },
-  modeButton: {
-    borderRadius: radii.pill,
-    flex: 1,
-    paddingVertical: 10,
-  },
-  modeActive: {
-    backgroundColor: colors.primary,
-  },
-  modeText: {
-    fontSize: 12,
-    textAlign: "center",
-  },
-  center: {
-    alignItems: "center",
+  content: {
     gap: 16,
+    paddingBottom: 130,
   },
-  scanText: {
-    fontSize: 16,
-  },
-  thumbnails: {
+  panel: {
     alignSelf: "center",
-    flexDirection: "row",
-    gap: 10,
-    minHeight: 58,
+    gap: 22,
   },
-  thumbnail: {
-    borderColor: colors.cream,
-    borderRadius: 16,
-    borderWidth: 2,
-    height: 58,
-    width: 58,
-  },
-  controls: {
-    alignItems: "center",
-    flexDirection: "row",
+  errorCard: {
+    backgroundColor: "rgba(225,29,72,0.16)",
+    borderColor: "rgba(225,29,72,0.36)",
+    borderRadius: radii.lg,
+    borderWidth: 1,
     gap: 12,
-    justifyContent: "space-between",
-  },
-  permissionCard: {
-    left: 22,
-    position: "absolute",
-    right: 22,
-    top: 118,
-  },
-  permissionText: {
-    marginTop: 6,
-    lineHeight: 20,
+    padding: 16,
   },
 });

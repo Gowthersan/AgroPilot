@@ -11,15 +11,32 @@ import { RecommendationCard } from "@/components/cards/recommendation-card";
 import { HealthScoreGauge } from "@/components/charts/health-score-gauge";
 import { AgroGradientBackground } from "@/components/layout/agro-gradient-background";
 import { Badge } from "@/components/ui/badge";
-import { cropTimeline, crops } from "@/lib/mock-data";
+import { cropTimeline } from "@/lib/mock-data";
 import { colors, radii } from "@/lib/theme";
+import { useAppStore } from "@/store/use-app-store";
 
 const tabs = ["Vue d'ensemble", "Diagnostic", "Soins", "Historique"] as const;
 
 export function PlantDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const crops = useAppStore((state) => state.crops);
   const crop = crops.find((item) => item.id === id) ?? crops[0];
   const [tab, setTab] = useState<(typeof tabs)[number]>("Vue d'ensemble");
+
+  if (!crop) {
+    return (
+      <AgroGradientBackground>
+        <View style={styles.empty}>
+          <AppText weight="extraBold" style={styles.emptyTitle}>
+            Culture introuvable
+          </AppText>
+          <AppText tone="muted" style={styles.emptyCopy}>
+            Recharge la liste des cultures pour retrouver cette parcelle.
+          </AppText>
+        </View>
+      </AgroGradientBackground>
+    );
+  }
 
   return (
     <AgroGradientBackground safe={false}>
@@ -156,5 +173,20 @@ const styles = StyleSheet.create({
   recommendations: {
     gap: 12,
     padding: 22,
+  },
+  empty: {
+    alignItems: "center",
+    flex: 1,
+    gap: 10,
+    justifyContent: "center",
+    padding: 22,
+  },
+  emptyTitle: {
+    fontSize: 28,
+    textAlign: "center",
+  },
+  emptyCopy: {
+    lineHeight: 22,
+    textAlign: "center",
   },
 });

@@ -1,23 +1,27 @@
 import { Link } from "expo-router";
-import { Search } from "lucide-react-native";
+import { RefreshCw, Search } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { AppText } from "@/components/agropilot/app-text";
+import { EmptyState } from "@/components/agropilot/empty-state";
 import { FloatingActionButton } from "@/components/agropilot/floating-action-button";
 import { SectionHeader } from "@/components/agropilot/section-header";
 import { CropCard } from "@/components/cards/crop-card";
 import { DiseaseCard } from "@/components/cards/disease-card";
 import { AgroGradientBackground } from "@/components/layout/agro-gradient-background";
+import { PremiumButton } from "@/components/ui/premium-button";
+import { useCropsQuery } from "@/hooks/crops/use-crops";
+import { getApiErrorCopy } from "@/lib/api-error";
 import { colors, radii } from "@/lib/theme";
 import { diseases } from "@/lib/mock-data";
-import { useAppStore } from "@/store/use-app-store";
 
 const filters = ["Toutes", "A surveiller", "Saines", "Alertes"] as const;
 
 export function CropsScreen() {
   const [filter, setFilter] = useState<(typeof filters)[number]>("Toutes");
-  const crops = useAppStore((state) => state.crops);
+  const { data: crops = [], error, isFetching, refetch } = useCropsQuery();
+  const errorCopy = error ? getApiErrorCopy(error, "crop") : undefined;
   const filteredCrops = useMemo(() => {
     if (filter === "Saines") return crops.filter((crop) => crop.status === "healthy");
     if (filter === "Alertes") return crops.filter((crop) => crop.status === "risk" || crop.status === "critical");
@@ -48,6 +52,24 @@ export function CropsScreen() {
         </ScrollView>
 
         <SectionHeader title="Parcelles suivies" action={`${filteredCrops.length} actives`} />
+        {errorCopy ? (
+          <View style={styles.errorCard}>
+            <AppText selectable weight="bold">
+              {errorCopy.message}
+            </AppText>
+            <PremiumButton
+              icon={<RefreshCw color={colors.black} size={18} />}
+              label={errorCopy.action}
+              onPress={() => refetch()}
+            />
+          </View>
+        ) : null}
+        {!errorCopy && filteredCrops.length === 0 ? (
+          <EmptyState
+            title={isFetching ? "Chargement des cultures" : "Aucune culture disponible"}
+            description={isFetching ? "AgroPilot synchronise vos parcelles." : "Recharge la liste ou cree les cultures par defaut depuis ton compte."}
+          />
+        ) : null}
         {filteredCrops.map((crop, index) => (
           <Animated.View entering={FadeInDown.delay(index * 70).duration(420)} key={crop.id}>
             <CropCard crop={crop} />
@@ -123,6 +145,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 10,
     justifyContent: "center",
+    padding: 16,
+  },
+  errorCard: {
+    backgroundColor: "rgba(225,29,72,0.16)",
+    borderColor: "rgba(225,29,72,0.36)",
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    gap: 12,
     padding: 16,
   },
 });

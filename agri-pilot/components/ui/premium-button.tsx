@@ -12,14 +12,15 @@ type PremiumButtonProps = Omit<PressableProps, "style"> & {
   style?: StyleProp<ViewStyle>;
 };
 
-export function PremiumButton({ label, variant = "primary", icon, onPress, style, ...props }: PremiumButtonProps) {
+export function PremiumButton({ label, variant = "primary", icon, onPress, style, disabled, ...props }: PremiumButtonProps) {
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
   return (
-    <Animated.View style={[animatedStyle, style]}>
+    <Animated.View style={[animatedStyle, disabled && styles.disabled, style]}>
       <Pressable
         accessibilityRole="button"
+        disabled={disabled}
         onPress={async (event) => {
           await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           onPress?.(event);
@@ -75,5 +76,8 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 15,
+  },
+  disabled: {
+    opacity: 0.56,
   },
 });

@@ -6,5 +6,4 @@ export {
   getDiseaseDetails,
   getDiseases,
   scheduleReminder,
-  sendAssistantMessage,
 } from "@/api/agropilot/agropilot-api";

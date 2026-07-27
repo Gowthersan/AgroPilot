@@ -18,6 +18,7 @@ class ModelPrediction(BaseModel):
     model_path: str
     model_type: str
     supported_crop: bool
+    is_fallback: bool = False
     predictions: list[PredictionItem]
     confidence: float
     raw_output: dict[str, Any] = Field(default_factory=dict)
@@ -35,6 +36,7 @@ class BaseInferenceModel(ABC):
     model_type: str
     supported_crops: list[str]
     loaded: bool = False
+    load_error: str | None = None
 
     @abstractmethod
     async def load(self) -> None:

@@ -9,8 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.core.config import get_settings
 from app.core.database import close_mongo_connection, connect_to_mongo
 from app.core.security import hash_password
-from app.models.crop import Crop
 from app.models.user import User
+from app.services.crop_service import CropService
 
 
 async def main() -> None:
@@ -25,9 +25,7 @@ async def main() -> None:
             location="Libreville",
         )
         await user.insert()
-    crop = await Crop.find_one(Crop.user_id == user.user_id, Crop.name == "manioc")
-    if crop is None:
-        await Crop(user_id=user.user_id, name="manioc", location="Libreville", plot_name="Parcelle demo").insert()
+    await CropService().ensure_supported_crops(user)
     print("Demo data ready")
     await close_mongo_connection()
 

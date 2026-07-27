@@ -1,9 +1,14 @@
 from __future__ import annotations
 
 from fastapi import FastAPI, Request, status
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
 
 
 class AppException(Exception):
@@ -15,14 +20,37 @@ class AppException(Exception):
 
 def add_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppException)
-    async def app_exception_handler(_: Request, exc: AppException) -> JSONResponse:
+    async def app_exception_handler(request: Request, exc: AppException) -> JSONResponse:
+        logger.warning(
+            "Application error returned",
+            extra={
+                "event": "api.error.application",
+                "method": request.method,
+                "path": request.url.path,
+                "status_code": exc.status_code,
+                "error_type": type(exc).__name__,
+            },
+        )
         return JSONResponse(
             status_code=exc.status_code,
             content={"status": "error", "message": exc.message},
         )
 
     @app.exception_handler(StarletteHTTPException)
-    async def http_exception_handler(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+    async def http_exception_handler(
+        request: Request,
+        exc: StarletteHTTPException,
+    ) -> JSONResponse:
+        logger.warning(
+            "HTTP error returned",
+            extra={
+                "event": "api.error.http",
+                "method": request.method,
+                "path": request.url.path,
+                "status_code": exc.status_code,
+                "error_type": type(exc).__name__,
+            },
+        )
         return JSONResponse(
             status_code=exc.status_code,
             content={"status": "error", "message": exc.detail},
@@ -30,9 +58,24 @@ def add_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(
-        _: Request, exc: RequestValidationError
+        request: Request,
+        exc: RequestValidationError,
     ) -> JSONResponse:
+        logger.warning(
+            "Request validation failed",
+            extra={
+                "event": "api.error.validation",
+                "method": request.method,
+                "path": request.url.path,
+                "status_code": 422,
+                "error_type": type(exc).__name__,
+            },
+        )
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            content={"status": "error", "message": "Invalid request", "details": exc.errors()},
+            status_code=422,
+            content={
+                "status": "error",
+                "message": "Invalid request",
+                "details": jsonable_encoder(exc.errors()),
+            },
         )

@@ -7,6 +7,7 @@ from fastapi import UploadFile, status
 
 from app.core.config import Settings
 from app.core.exceptions import AppException
+from app.core.observability import instrument_service
 from app.models.image_asset import ImageAsset
 from app.utils.image_preprocessing import InvalidImageError, image_quality_metadata, save_rgb_jpeg
 
@@ -19,6 +20,7 @@ class StoredImage:
     metadata: dict
 
 
+@instrument_service
 class StorageService:
     allowed_content_types = {"image/jpeg", "image/png", "image/webp", "image/jpg"}
 

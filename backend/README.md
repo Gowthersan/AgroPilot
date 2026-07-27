@@ -104,9 +104,12 @@ http://localhost:8000/docs
 - `POST /api/v1/auth/login`
 - `GET /api/v1/auth/me`
 - `GET /api/v1/users/me/stats`
+- `GET /api/v1/crops/signals`
 - `GET /api/v1/crops`
+- `POST /api/v1/crops/model-defaults`
 - `POST /api/v1/crops`
 - `PATCH /api/v1/crops/{crop_id}`
+- `POST /api/v1/assistant/chat`
 - `POST /api/v1/diagnosis/analyze`
 - `GET /api/v1/diagnosis/history`
 - `GET /api/v1/diagnosis/{diagnosis_id}`
@@ -128,6 +131,42 @@ curl -X POST "http://localhost:8000/api/v1/diagnosis/analyze" ^
   -F "location=Libreville" ^
   -F "file=@leaf.jpg"
 ```
+
+Pour éviter de deviner la valeur `crop`, récupère les signaux supportés:
+
+```bash
+curl "http://localhost:8000/api/v1/crops/signals"
+```
+
+Chat agricole authentifié utilisant le LLM NVIDIA configuré côté serveur:
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/assistant/chat" ^
+  -H "Authorization: Bearer TOKEN" ^
+  -H "Content-Type: application/json" ^
+  -d "{\"messages\":[{\"role\":\"user\",\"content\":\"Pourquoi mes feuilles jaunissent ?\"}],\"context\":{\"crop_names\":[\"Maïs\"]}}"
+```
+
+La clé NVIDIA reste exclusivement dans le backend. Le client transmet au maximum douze
+messages et un contexte agricole borné.
+
+Puis crée une culture/parcelle avec le signal modèle canonique:
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/crops" ^
+  -H "Authorization: Bearer TOKEN" ^
+  -H "Content-Type: application/json" ^
+  -d "{\"model_signal\":\"manioc\",\"location\":\"Libreville\",\"plot_name\":\"Parcelle demo\"}"
+```
+
+Ou crée directement toutes les crops supportées par les modèles pour l'utilisateur connecté:
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/crops/model-defaults" ^
+  -H "Authorization: Bearer TOKEN"
+```
+
+Ensuite, le diagnostic peut envoyer `crop_id` au lieu de renvoyer une chaîne `crop`.
 
 ## Appel Depuis Expo
 
@@ -162,19 +201,53 @@ NVIDIA_CHAT_STREAM=true
 
 La clé ne doit jamais être commitée. Si l'API NVIDIA n'est pas disponible, `RecommendationEngine` produit un JSON local strict.
 
-## Téléchargement Manuel CropNet
+## Téléchargement des modèles locaux
 
-Le backend runtime n'utilise jamais `kagglehub`. Pour télécharger manuellement CropNet:
+Le backend runtime ne télécharge jamais de modèle. La commande suivante récupère une fois
+les artefacts complets de CropNet, ResNet et ViT, avec les configurations et preprocessors
+nécessaires au chargement hors ligne:
 
 ```bash
 pip install -r requirements-download.txt
 python scripts/download_models_once.py
 ```
 
-Copie ensuite manuellement les fichiers dans:
+Vérifie ensuite que les trois modèles se chargent:
+
+```bash
+python scripts/verify_models.py
+python scripts/verify_models.py --image chemin/vers/feuille.jpg --crop manioc
+```
+
+Un dossier contenant uniquement `saved_model.pb` ou `model.safetensors` est incomplet.
+CropNet exige aussi son dossier `variables/`; un modèle Hugging Face exige au minimum
+`config.json` et `preprocessor_config.json`.
+
+## Logs et observabilité
+
+Toutes les requêtes HTTP produisent automatiquement un log de début et de fin avec:
+
+- `request_id`, méthode, route et code HTTP;
+- durée en millisecondes;
+- utilisateur authentifié quand il est connu;
+- succès ou échec de chaque opération de service;
+- chargement, sélection, durée et résultat de chaque modèle d'inférence.
+
+Les logs sont en JSON par défaut. Configure `LOG_LEVEL` et `LOG_JSON` dans `.env`.
+Le header `X-Request-ID` est renvoyé au client pour corréler une erreur mobile aux logs.
+Le header `X-AgroPilot-Instance` identifie précisément le processus backend atteint.
+Aucun mot de passe, token JWT, corps de requête ou clé API n'est journalisé.
+
+Pour suivre les logs du conteneur en direct:
+
+```bash
+docker compose logs -f api
+```
+
+L'état détaillé des modèles, y compris `load_error`, reste disponible via:
 
 ```text
-app/models/models-ml/01-cropnet-cassava
+GET /api/v1/health
 ```
 
 ## Feedback Et Dataset Futur

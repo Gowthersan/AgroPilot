@@ -1,11 +1,28 @@
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 from typing import Any
 
 from PIL import Image
 
-from app.inference.base import BaseInferenceModel, ModelPrediction, ModelUnavailableError, PredictionItem
+from app.inference.base import BaseInferenceModel, ModelPrediction, ModelUnavailableError
+from app.inference.crop_conditioning import build_conditioned_predictions
+
+
+VIT_CROP_PREFIXES = {
+    "corn": ("Corn___",),
+    "maize": ("Corn___",),
+    "mais": ("Corn___",),
+    "ma\u00efs": ("Corn___",),
+    "potato": ("Potato___",),
+    "pomme de terre": ("Potato___",),
+    "rice": ("Rice___",),
+    "riz": ("Rice___",),
+    "wheat": ("Wheat___",),
+    "ble": ("Wheat___",),
+    "bl\u00e9": ("Wheat___",),
+}
 
 
 class VITCropLeafDiseasesModel(BaseInferenceModel):
@@ -32,6 +49,7 @@ class VITCropLeafDiseasesModel(BaseInferenceModel):
         self.model = None
         self.torch = None
         self.loaded = False
+        self.load_error = None
 
     async def load(self) -> None:
         if self.loaded:
@@ -40,12 +58,14 @@ class VITCropLeafDiseasesModel(BaseInferenceModel):
 
     def _load_sync(self) -> None:
         try:
+            self._validate_artifacts()
             import torch
             from transformers import AutoImageProcessor, AutoModelForImageClassification
 
             self.processor = AutoImageProcessor.from_pretrained(
                 self.model_path,
                 local_files_only=True,
+                use_fast=False,
             )
             self.model = AutoModelForImageClassification.from_pretrained(
                 self.model_path,
@@ -55,8 +75,10 @@ class VITCropLeafDiseasesModel(BaseInferenceModel):
             self.model.eval()
             self.torch = torch
             self.loaded = True
+            self.load_error = None
         except Exception as exc:
             self.loaded = False
+            self.load_error = str(exc)
             raise ModelUnavailableError(
                 f"Cannot load local model at {self.model_path}: {exc}"
             ) from exc
@@ -73,15 +95,14 @@ class VITCropLeafDiseasesModel(BaseInferenceModel):
         with self.torch.no_grad():
             outputs = self.model(**inputs)
             probabilities = self.torch.nn.functional.softmax(outputs.logits, dim=-1)[0]
-            count = min(3, probabilities.shape[0])
-            scores, indexes = self.torch.topk(probabilities, k=count)
-
-        predictions = []
-        for rank, (score, index) in enumerate(zip(scores.tolist(), indexes.tolist()), start=1):
-            label = self.model.config.id2label.get(index, str(index))
-            predictions.append(
-                PredictionItem(raw_label=label, confidence=round(float(score), 4), rank=rank)
-            )
+        conditioned = build_conditioned_predictions(
+            probabilities=probabilities.detach().cpu().tolist(),
+            id2label=self.model.config.id2label,
+            normalized_crop=metadata.get("normalized_crop"),
+            crop_prefixes=VIT_CROP_PREFIXES,
+            shared_labels=("Invalid",),
+        )
+        predictions = conditioned.predictions
 
         return ModelPrediction(
             selected_model=self.model_key,
@@ -90,5 +111,19 @@ class VITCropLeafDiseasesModel(BaseInferenceModel):
             supported_crop=self.supports_crop(metadata.get("normalized_crop")),
             predictions=predictions,
             confidence=predictions[0].confidence if predictions else 0.0,
-            raw_output={"top_k": [item.model_dump() for item in predictions]},
+            raw_output=conditioned.raw_output,
+            warnings=conditioned.warnings,
         )
+
+    def _validate_artifacts(self) -> None:
+        path = Path(self.model_path)
+        required_files = (
+            path / "config.json",
+            path / "preprocessor_config.json",
+            path / "model.safetensors",
+        )
+        missing_files = [str(file) for file in required_files if not file.is_file()]
+        if missing_files:
+            raise FileNotFoundError(
+                "Incomplete Hugging Face model. Missing: " + ", ".join(missing_files)
+            )

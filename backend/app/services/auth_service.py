@@ -3,12 +3,14 @@ from __future__ import annotations
 from fastapi import status
 
 from app.core.exceptions import AppException
+from app.core.observability import instrument_service
 from app.core.security import create_access_token, hash_password, verify_password
 from app.models.user import User
 from app.schemas.auth import AuthResponse, LoginRequest, RegisterRequest, TokenResponse
 from app.schemas.user import UserRead
 
 
+@instrument_service
 class AuthService:
     async def register(self, payload: RegisterRequest) -> AuthResponse:
         email = payload.email.lower()

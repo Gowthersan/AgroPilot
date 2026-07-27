@@ -1,11 +1,31 @@
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 from typing import Any
 
 from PIL import Image
 
-from app.inference.base import BaseInferenceModel, ModelPrediction, ModelUnavailableError, PredictionItem
+from app.inference.base import BaseInferenceModel, ModelPrediction, ModelUnavailableError
+from app.inference.crop_conditioning import build_conditioned_predictions
+
+
+RESNET_CROP_PREFIXES = {
+    "apple": ("Apple___",),
+    "pomme": ("Apple___",),
+    "corn": ("Corn_(maize)___",),
+    "maize": ("Corn_(maize)___",),
+    "mais": ("Corn_(maize)___",),
+    "ma\u00efs": ("Corn_(maize)___",),
+    "tomato": ("Tomato___",),
+    "tomate": ("Tomato___",),
+    "potato": ("Potato___",),
+    "pomme de terre": ("Potato___",),
+    "pepper": ("Pepper,_bell___",),
+    "poivron": ("Pepper,_bell___",),
+    "grape": ("Grape___",),
+    "raisin": ("Grape___",),
+}
 
 
 class HFResNetPlantDiseaseModel(BaseInferenceModel):
@@ -13,6 +33,7 @@ class HFResNetPlantDiseaseModel(BaseInferenceModel):
     model_type = "huggingface_image_classification"
     supported_crops = [
         "apple",
+        "pomme",
         "corn",
         "maize",
         "mais",
@@ -34,6 +55,7 @@ class HFResNetPlantDiseaseModel(BaseInferenceModel):
         self.model = None
         self.torch = None
         self.loaded = False
+        self.load_error = None
 
     async def load(self) -> None:
         if self.loaded:
@@ -42,12 +64,14 @@ class HFResNetPlantDiseaseModel(BaseInferenceModel):
 
     def _load_sync(self) -> None:
         try:
+            self._validate_artifacts()
             import torch
             from transformers import AutoImageProcessor, AutoModelForImageClassification
 
             self.processor = AutoImageProcessor.from_pretrained(
                 self.model_path,
                 local_files_only=True,
+                use_fast=False,
             )
             self.model = AutoModelForImageClassification.from_pretrained(
                 self.model_path,
@@ -57,8 +81,10 @@ class HFResNetPlantDiseaseModel(BaseInferenceModel):
             self.model.eval()
             self.torch = torch
             self.loaded = True
+            self.load_error = None
         except Exception as exc:
             self.loaded = False
+            self.load_error = str(exc)
             raise ModelUnavailableError(
                 f"Cannot load local model at {self.model_path}: {exc}"
             ) from exc
@@ -75,15 +101,13 @@ class HFResNetPlantDiseaseModel(BaseInferenceModel):
         with self.torch.no_grad():
             outputs = self.model(**inputs)
             probabilities = self.torch.nn.functional.softmax(outputs.logits, dim=-1)[0]
-            count = min(3, probabilities.shape[0])
-            scores, indexes = self.torch.topk(probabilities, k=count)
-
-        predictions = []
-        for rank, (score, index) in enumerate(zip(scores.tolist(), indexes.tolist()), start=1):
-            label = self.model.config.id2label.get(index, str(index))
-            predictions.append(
-                PredictionItem(raw_label=label, confidence=round(float(score), 4), rank=rank)
-            )
+        conditioned = build_conditioned_predictions(
+            probabilities=probabilities.detach().cpu().tolist(),
+            id2label=self.model.config.id2label,
+            normalized_crop=metadata.get("normalized_crop"),
+            crop_prefixes=RESNET_CROP_PREFIXES,
+        )
+        predictions = conditioned.predictions
 
         return ModelPrediction(
             selected_model=self.model_key,
@@ -92,5 +116,19 @@ class HFResNetPlantDiseaseModel(BaseInferenceModel):
             supported_crop=self.supports_crop(metadata.get("normalized_crop")),
             predictions=predictions,
             confidence=predictions[0].confidence if predictions else 0.0,
-            raw_output={"top_k": [item.model_dump() for item in predictions]},
+            raw_output=conditioned.raw_output,
+            warnings=conditioned.warnings,
         )
+
+    def _validate_artifacts(self) -> None:
+        path = Path(self.model_path)
+        required_files = (
+            path / "config.json",
+            path / "preprocessor_config.json",
+            path / "model.safetensors",
+        )
+        missing_files = [str(file) for file in required_files if not file.is_file()]
+        if missing_files:
+            raise FileNotFoundError(
+                "Incomplete Hugging Face model. Missing: " + ", ".join(missing_files)
+            )

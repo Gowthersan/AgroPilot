@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi import status
 
 from app.core.exceptions import AppException
+from app.core.observability import instrument_service
 from app.models.base import utc_now
 from app.models.diagnosis import Diagnosis, UserValidation
 from app.models.feedback import Feedback
@@ -10,6 +11,7 @@ from app.models.user import User
 from app.schemas.feedback import FeedbackCreate, FeedbackRead
 
 
+@instrument_service
 class FeedbackService:
     async def add_feedback(
         self, user: User, diagnosis_id: str, payload: FeedbackCreate

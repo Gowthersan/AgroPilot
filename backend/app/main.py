@@ -7,11 +7,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routes import admin, auth, crops, diagnosis, feedback, health, users
+from app.api.routes import admin, assistant, auth, crops, diagnosis, feedback, health, users
 from app.core.config import get_settings
 from app.core.database import close_mongo_connection, connect_to_mongo
 from app.core.exceptions import add_exception_handlers
 from app.core.logging import configure_logging, get_logger
+from app.core.observability import RequestLoggingMiddleware
 from app.services.auth_service import AuthService
 from app.services.crop_service import CropService
 from app.services.diagnosis_service import DiagnosisService
@@ -42,6 +43,7 @@ async def lifespan(app: FastAPI):
     app.state.crop_service = crop_service
     app.state.feedback_service = FeedbackService()
     app.state.model_router = model_router
+    app.state.llm_advisor_service = llm_advisor
     app.state.diagnosis_service = DiagnosisService(
         crop_service=crop_service,
         storage_service=storage_service,
@@ -80,7 +82,9 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Request-ID", "X-AgroPilot-Instance"],
 )
+app.add_middleware(RequestLoggingMiddleware)
 add_exception_handlers(app)
 
 app.mount("/uploads", StaticFiles(directory=settings.upload_dir, check_dir=False), name="uploads")
@@ -89,6 +93,7 @@ app.include_router(health.router, prefix=settings.api_prefix)
 app.include_router(auth.router, prefix=settings.api_prefix)
 app.include_router(users.router, prefix=settings.api_prefix)
 app.include_router(crops.router, prefix=settings.api_prefix)
+app.include_router(assistant.router, prefix=settings.api_prefix)
 app.include_router(diagnosis.router, prefix=settings.api_prefix)
 app.include_router(feedback.router, prefix=settings.api_prefix)
 app.include_router(admin.router, prefix=settings.api_prefix)

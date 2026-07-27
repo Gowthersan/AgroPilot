@@ -21,20 +21,30 @@ metro-cache/
 haste-map-*
 web-build/
 expo-env.d.ts
+nativewind-env.d.ts
+eas-build-*.tar.gz
 
 # Build output
 dist/
 dist-ssr/
 build/
+out/
 coverage/
 .nyc_output/
 .vite/
 .vitest/
 .turbo/
 .parcel-cache/
+playwright-report/
+test-results/
+cypress/screenshots/
+cypress/videos/
 *.tsbuildinfo
 *.jsbundle
 *.bundle
+*.ipa
+*.apk
+*.aab
 
 # Generated native folders for managed Expo
 /ios/
@@ -87,8 +97,16 @@ desktop.ini
 .agents/
 .claude/
 .codex/
+.serverless/
+.vercel/
+.netlify/
 
 # Temporary artifacts
 *.tmp
 *.bak
 *.backup
+*.old
+*.zip
+*.tar
+*.tar.gz
+*.tgz

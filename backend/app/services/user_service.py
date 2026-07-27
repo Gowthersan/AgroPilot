@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import Counter
 
+from app.core.observability import instrument_service
 from app.models.base import utc_now
 from app.models.diagnosis import Diagnosis, DiagnosisStatus, UserValidation
 from app.models.user import User
@@ -9,6 +10,7 @@ from app.schemas.user import UserRead, UserStats, UserUpdate
 from app.utils.response_builder import jsonable
 
 
+@instrument_service
 class UserService:
     def to_read(self, user: User) -> UserRead:
         return UserRead(

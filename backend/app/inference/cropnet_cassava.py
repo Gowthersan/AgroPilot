@@ -16,15 +16,18 @@ class CropNetCassavaModel(BaseInferenceModel):
     labels = [
         "cassava_bacterial_blight",
         "cassava_brown_streak_disease",
-        "cassava_green_mottle",
+        "cassava_green_mite",
         "cassava_mosaic_disease",
         "cassava_healthy",
+        "unknown",
     ]
 
     def __init__(self, model_path: str):
         self.model_path = model_path
         self.model = None
+        self.tensorflow = None
         self.loaded = False
+        self.load_error = None
 
     async def load(self) -> None:
         if self.loaded:
@@ -35,21 +38,32 @@ class CropNetCassavaModel(BaseInferenceModel):
         try:
             from pathlib import Path
 
+            path = Path(self.model_path)
+            required_files = (
+                path / "saved_model.pb",
+                path / "variables" / "variables.index",
+                path / "variables" / "variables.data-00000-of-00001",
+            )
+            missing_files = [str(file) for file in required_files if not file.is_file()]
+            if missing_files:
+                raise FileNotFoundError(
+                    "Incomplete TensorFlow SavedModel. Missing: " + ", ".join(missing_files)
+                )
             import tensorflow as tf
 
-            path = Path(self.model_path)
-            if not path.exists():
-                raise FileNotFoundError(f"Model path does not exist: {path}")
             self.model = tf.saved_model.load(str(path))
+            self.tensorflow = tf
             self.loaded = True
+            self.load_error = None
         except Exception as exc:
             self.loaded = False
+            self.load_error = str(exc)
             raise ModelUnavailableError(
                 f"Cannot load local CropNet cassava model at {self.model_path}: {exc}"
             ) from exc
 
     async def predict(self, image_path: str, metadata: dict[str, Any]) -> ModelPrediction:
-        if not self.loaded or self.model is None:
+        if not self.loaded or self.model is None or self.tensorflow is None:
             raise ModelUnavailableError("CropNet cassava model is not loaded")
         return await asyncio.to_thread(self._predict_sync, image_path, metadata)
 
@@ -57,7 +71,8 @@ class CropNetCassavaModel(BaseInferenceModel):
         image = prepare_pil_image(image_path, size=(224, 224))
         array = np.asarray(image).astype("float32") / 255.0
         batch = np.expand_dims(array, axis=0)
-        raw_scores = self.model(batch)
+        tensor = self.tensorflow.convert_to_tensor(batch)
+        raw_scores = self.model(tensor, training=False)
         scores = np.asarray(raw_scores)[0]
         top_indexes = scores.argsort()[-3:][::-1]
 

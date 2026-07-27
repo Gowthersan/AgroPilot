@@ -3,16 +3,21 @@ from __future__ import annotations
 from fastapi import UploadFile, status
 
 from app.core.exceptions import AppException
+from app.core.logging import get_logger
+from app.core.observability import instrument_service
 from app.models.base import utc_now
+from app.models.crop import Crop
 from app.models.decision import Decision
 from app.models.diagnosis import (
     DecisionRecord,
     Diagnosis,
+    DiagnosisStatus,
     ModelPredictionRecord,
     UserValidation,
 )
 from app.models.user import User
 from app.schemas.diagnosis import (
+    AdvisorResult,
     AnalysisResult,
     CropResult,
     DecisionResult,
@@ -31,7 +36,10 @@ from app.services.recommendation_engine import RecommendationEngine
 from app.services.storage_service import StorageService
 from app.utils.id_generator import new_id
 
+logger = get_logger(__name__)
 
+
+@instrument_service
 class DiagnosisService:
     def __init__(
         self,
@@ -64,7 +72,7 @@ class DiagnosisService:
         if crop_id and owned_crop is None:
             raise AppException("Crop not found", status.HTTP_404_NOT_FOUND)
 
-        crop_input = crop or (owned_crop.name if owned_crop else None)
+        crop_input = crop or self._crop_signal_from(owned_crop)
         normalized_crop, crop_confidence = self.crop_service.normalize_crop(crop_input)
         diagnosis_id = new_id("dgn")
         symptom_list = self._parse_symptoms(symptoms)
@@ -87,12 +95,16 @@ class DiagnosisService:
 
         top = model_result.predictions[0]
         normalized_prediction = self.recommendation_engine.normalize_prediction(
-            top.raw_label, top.confidence
+            top.raw_label,
+            top.confidence,
+            is_fallback=model_result.is_fallback,
         )
         top.display_name_fr = normalized_prediction["display_name_fr"]
         for item in model_result.predictions[1:]:
             item.display_name_fr = self.recommendation_engine.normalize_prediction(
-                item.raw_label, item.confidence
+                item.raw_label,
+                item.confidence,
+                is_fallback=model_result.is_fallback,
             )["display_name_fr"]
 
         advice = await self.llm_advisor.generate_advice(
@@ -106,6 +118,13 @@ class DiagnosisService:
                 "symptoms": symptom_list,
                 "notes": notes,
                 "image_path": stored_image.local_path,
+                "selected_model": model_result.selected_model,
+                "status": normalized_prediction["status"],
+                "is_fallback": model_result.is_fallback,
+                "is_reliable": (
+                    normalized_prediction["status"] != DiagnosisStatus.unknown
+                ),
+                "model_diagnostics": model_result.raw_output,
             }
         )
 
@@ -119,6 +138,15 @@ class DiagnosisService:
             if item.get("action")
         ]
         warnings = [*model_result.warnings, *advice.get("warnings", [])]
+        advisor_metadata = advice.get(
+            "_advisor",
+            {
+                "source": "local",
+                "model": None,
+                "used_fallback": True,
+                "fallback_reason": "missing_advisor_metadata",
+            },
+        )
         model_predictions = [
             ModelPredictionRecord(
                 raw_label=item.raw_label,
@@ -161,14 +189,20 @@ class DiagnosisService:
             crop_id, normalized_prediction["status"], normalized_prediction["health_score"]
         )
 
-        return DiagnosisAnalyzeResponse(
+        response = DiagnosisAnalyzeResponse(
             diagnosis_id=diagnosis_id,
             crop=CropResult(input=crop_input, normalized=normalized_crop, confidence=crop_confidence),
             model=ModelResult(
                 selected_model=model_result.selected_model,
                 model_path=model_result.model_path,
+                model_type=model_result.model_type,
+                supported_crop=model_result.supported_crop,
+                is_fallback=model_result.is_fallback,
                 router_reason=model_result.router_reason,
+                predictions=[item.model_dump() for item in model_result.predictions],
+                raw_output=model_result.raw_output,
             ),
+            advisor=AdvisorResult(**advisor_metadata),
             prediction=PredictionResult(
                 raw_label=top.raw_label,
                 display_name_fr=normalized_prediction["display_name_fr"],
@@ -188,6 +222,22 @@ class DiagnosisService:
                 validation_endpoint=f"/api/v1/diagnosis/{diagnosis_id}/feedback"
             ),
         )
+        response_payload = response.model_dump(mode="json")
+        logger.info(
+            "Diagnosis response generated",
+            extra={
+                "event": "diagnosis.response",
+                "diagnosis_id": response_payload["diagnosis_id"],
+                "crop": response_payload["crop"],
+                "model": response_payload["model"],
+                "advisor": response_payload["advisor"],
+                "prediction": response_payload["prediction"],
+                "analysis": response_payload["analysis"],
+                "decisions": response_payload["decisions"],
+                "warnings": response_payload["warnings"],
+            },
+        )
+        return response
 
     async def history(self, user: User, skip: int = 0, limit: int = 20) -> DiagnosisHistoryResponse:
         total = await Diagnosis.find(Diagnosis.user_id == user.user_id).count()
@@ -287,3 +337,8 @@ class DiagnosisService:
         for separator in separators:
             values = [part for value in values for part in value.split(separator)]
         return [value.strip() for value in values if value.strip()]
+
+    def _crop_signal_from(self, crop: Crop | None) -> str | None:
+        if crop is None:
+            return None
+        return crop.model_signal or crop.name

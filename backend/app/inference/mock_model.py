@@ -23,6 +23,16 @@ class MockPlantDiseaseModel(BaseInferenceModel):
         "rice",
         "riz",
         "potato",
+        "pomme de terre",
+        "pepper",
+        "poivron",
+        "grape",
+        "raisin",
+        "apple",
+        "pomme",
+        "wheat",
+        "ble",
+        "blé",
     ]
 
     labels_by_crop = {
@@ -37,6 +47,16 @@ class MockPlantDiseaseModel(BaseInferenceModel):
         "rice": ["Rice Leaf Blast", "Rice Brown Spot", "Rice Healthy"],
         "riz": ["Rice Leaf Blast", "Rice Brown Spot", "Rice Healthy"],
         "potato": ["Potato___Late_blight", "Potato___Early_blight", "Potato___healthy"],
+        "pomme de terre": ["Potato___Late_blight", "Potato___Early_blight", "Potato___healthy"],
+        "pepper": ["Pepper___Bacterial_spot", "Pepper___healthy", "leaf_spot_suspected"],
+        "poivron": ["Pepper___Bacterial_spot", "Pepper___healthy", "leaf_spot_suspected"],
+        "grape": ["Grape___Black_rot", "Grape___Leaf_blight", "Grape___healthy"],
+        "raisin": ["Grape___Black_rot", "Grape___Leaf_blight", "Grape___healthy"],
+        "apple": ["Apple___Apple_scab", "Apple___Black_rot", "Apple___healthy"],
+        "pomme": ["Apple___Apple_scab", "Apple___Black_rot", "Apple___healthy"],
+        "wheat": ["Wheat Leaf Rust", "Wheat Leaf Blight", "Wheat Healthy"],
+        "ble": ["Wheat Leaf Rust", "Wheat Leaf Blight", "Wheat Healthy"],
+        "blé": ["Wheat Leaf Rust", "Wheat Leaf Blight", "Wheat Healthy"],
     }
 
     async def load(self) -> None:
@@ -58,6 +78,7 @@ class MockPlantDiseaseModel(BaseInferenceModel):
             model_path=self.model_path,
             model_type=self.model_type,
             supported_crop=crop in self.supported_crops,
+            is_fallback=True,
             predictions=predictions,
             confidence=predictions[0].confidence,
             raw_output={"source": "deterministic_hash_mock"},

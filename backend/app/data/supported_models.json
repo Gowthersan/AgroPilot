@@ -10,20 +10,69 @@
     "provider": "Hugging Face local",
     "model_path_env": "GENERAL_RESNET_MODEL_PATH",
     "default_model_path": "app/models/models-ml/02-agri-plant-disease-resnet50",
-    "supported_crops": ["maïs", "tomate", "pomme de terre", "poivron", "raisin", "pomme"],
+    "supported_crops": [
+      "apple",
+      "pomme",
+      "corn",
+      "maize",
+      "mais",
+      "maïs",
+      "tomato",
+      "tomate",
+      "potato",
+      "pomme de terre",
+      "pepper",
+      "poivron",
+      "grape",
+      "raisin"
+    ],
     "role": "general PlantVillage disease classifier"
   },
   "vit_crop_leaf_diseases": {
     "provider": "Hugging Face local",
     "model_path_env": "VIT_MODEL_PATH",
     "default_model_path": "app/models/models-ml/03-crop-leaf-diseases-vit",
-    "supported_crops": ["maïs", "pomme de terre", "riz", "blé"],
+    "supported_crops": [
+      "corn",
+      "maize",
+      "mais",
+      "maïs",
+      "potato",
+      "pomme de terre",
+      "rice",
+      "riz",
+      "wheat",
+      "ble",
+      "blé"
+    ],
     "role": "secondary or fallback crop leaf classifier"
   },
   "mock_plant_disease": {
     "provider": "AgroPilot",
     "model_path": "mock://agropilot/mock-plant-disease",
-    "supported_crops": ["fallback"],
+    "supported_crops": [
+      "manioc",
+      "cassava",
+      "corn",
+      "mais",
+      "maïs",
+      "maize",
+      "tomato",
+      "tomate",
+      "rice",
+      "riz",
+      "potato",
+      "pomme de terre",
+      "pepper",
+      "poivron",
+      "grape",
+      "raisin",
+      "apple",
+      "pomme",
+      "wheat",
+      "ble",
+      "blé"
+    ],
     "role": "deterministic fallback for MVP continuity"
   }
 }

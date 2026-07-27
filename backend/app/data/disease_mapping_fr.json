@@ -31,6 +31,19 @@
     "severity": "moderate",
     "recommendation_key": "cassava_disease"
   },
+  "cassava_green_mite": {
+    "display_name_fr": "Suspicion d'acarien vert du manioc",
+    "severity": "moderate",
+    "recommendation_key": "cassava_disease",
+    "observed_symptoms": [
+      "Décoloration ou ponctuation des feuilles",
+      "Déformation possible des jeunes feuilles"
+    ],
+    "possible_causes": [
+      "Infestation possible d'acariens verts",
+      "Conditions sèches favorisant les acariens"
+    ]
+  },
   "cassava_healthy": {
     "display_name_fr": "Manioc apparemment sain",
     "severity": "none",

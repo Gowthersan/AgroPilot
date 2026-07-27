@@ -9,11 +9,14 @@ $RECYCLE.BIN/
 
 # Editors and local workspace state
 .idea/
+.fleet/
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+*.swp
+*.swo
 **/.vscode/*
 !**/.vscode/extensions.json
 **/.agents/
@@ -37,6 +40,8 @@ $RECYCLE.BIN/
 *.p8
 secrets/
 credentials.json
+service-account*.json
+firebase-service-account*.json
 google-services.json
 GoogleService-Info.plist
 
@@ -49,10 +54,12 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 debug.log
+report*.json
 
 # Node, npm, Yarn, pnpm
 node_modules/
 .npm/
+.cache/npm/
 .yarn/*
 !.yarn/patches
 !.yarn/plugins
@@ -61,11 +68,18 @@ node_modules/
 !.yarn/versions
 .pnp.*
 .pnpm-store/
+.bun/
+bun.lockb
+.npmrc.local
 
 # JavaScript and TypeScript build output
 dist/
 dist-ssr/
 build/
+out/
+.next/
+.nuxt/
+.svelte-kit/
 coverage/
 .nyc_output/
 *.tsbuildinfo
@@ -78,6 +92,8 @@ coverage/
 storybook-static/
 playwright-report/
 test-results/
+cypress/screenshots/
+cypress/videos/
 
 # Expo and React Native
 **/.expo/
@@ -90,7 +106,11 @@ haste-map-*
 *.bundle
 web-build/
 expo-env.d.ts
+nativewind-env.d.ts
 eas-build-*.tar.gz
+*.ipa
+*.apk
+*.aab
 agri-pilot/ios/
 agri-pilot/android/
 agri-pilot/.kotlin/
@@ -129,6 +149,9 @@ wheelhouse/
 site/
 .tox/
 .nox/
+.pants.d/
+.pybuilder/
+.dmypy.json
 
 # Python test, lint and type caches
 .pytest_cache/
@@ -156,14 +179,20 @@ temp/
 .cache/
 backend/uploads/*
 !backend/uploads/.gitkeep
+backend/.pytest_cache/
+backend/.ruff_cache/
+backend/.mypy_cache/
 
 # Local ML models and model caches
 backend/app/models/models-ml/*
 !backend/app/models/models-ml/.gitkeep
 model_cache/
+.hf/
 huggingface/
 torch_cache/
 tensorflow_cache/
+wandb/
+mlruns/
 *.safetensors
 *.pt
 *.pth
@@ -178,17 +207,22 @@ variables/
 # Docker local state
 docker-compose.override.yml
 .docker/
+*.local.yml
 
 # Local tool state
 .serverless/
 .vercel/
 .netlify/
+.firebase/
 
 # Misc generated artifacts
 *.tmp
 *.bak
 *.backup
+*.old
 *.zip
 *.tar
 *.tar.gz
 *.tgz
+*.7z
+*.rar

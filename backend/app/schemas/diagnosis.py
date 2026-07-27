@@ -17,7 +17,19 @@ class CropResult(BaseModel):
 class ModelResult(BaseModel):
     selected_model: str
     model_path: str
+    model_type: str
+    supported_crop: bool
+    is_fallback: bool
     router_reason: str
+    predictions: list[dict[str, Any]]
+    raw_output: dict[str, Any] = Field(default_factory=dict)
+
+
+class AdvisorResult(BaseModel):
+    source: str
+    model: str | None = None
+    used_fallback: bool = False
+    fallback_reason: str | None = None
 
 
 class PredictionResult(BaseModel):
@@ -51,6 +63,7 @@ class DiagnosisAnalyzeResponse(BaseModel):
     diagnosis_id: str
     crop: CropResult
     model: ModelResult
+    advisor: AdvisorResult
     prediction: PredictionResult
     analysis: AnalysisResult
     decisions: list[DecisionResult]

@@ -22,6 +22,7 @@ class Crop(Document):
     crop_id: str = Field(default_factory=lambda: new_id("crp"))
     user_id: str
     name: str
+    model_signal: str | None = None
     scientific_name: str | None = None
     local_name: str | None = None
     variety: str | None = None
@@ -37,4 +38,5 @@ class Crop(Document):
         indexes = [
             IndexModel([("crop_id", ASCENDING)], unique=True),
             IndexModel([("user_id", ASCENDING)]),
+            IndexModel([("user_id", ASCENDING), ("model_signal", ASCENDING)]),
         ]

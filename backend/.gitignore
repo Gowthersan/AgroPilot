@@ -49,6 +49,8 @@ logs/
 *.sqlite
 *.sqlite3
 *.db
+*.db-shm
+*.db-wal
 tmp/
 temp/
 
@@ -79,12 +81,19 @@ variables/
 docker-compose.override.yml
 .docker/
 .agents/
+.claude/
+.codex/
+.serverless/
+.vercel/
+.netlify/
+*.local.yml
 
 # OS and editor files
 .DS_Store
 Thumbs.db
 desktop.ini
 .idea/
+.fleet/
 .vscode/
 *.swp
 *.swo
@@ -92,3 +101,15 @@ desktop.ini
 # Tool-specific local state
 .ipynb_checkpoints/
 notebooks/.ipynb_checkpoints/
+wandb/
+mlruns/
+
+# Temporary artifacts
+*.tmp
+*.bak
+*.backup
+*.old
+*.zip
+*.tar
+*.tar.gz
+*.tgz

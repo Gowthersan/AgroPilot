@@ -5,12 +5,12 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'deep-canopy': '#0F281E',
-        'lush-green': '#2D5016',
-        'warm-ochre': '#C97B49',
-        'sun-bleached': '#F7F4F0',
-        'light-sage': '#E3E9E0',
-        'moss-green': '#4A6B36',
+        'deep-canopy': '#141413',
+        'lush-green': '#252521',
+        'warm-ochre': '#CC785C',
+        'sun-bleached': '#F0EFE9',
+        'light-sage': '#DAD9D2',
+        'moss-green': '#6B6B66',
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -56,11 +56,12 @@ module.exports = {
         },
       },
       fontFamily: {
-        'display': ['"Playfair Display"', 'serif'],
-        'body': ['"Manrope"', 'sans-serif'],
+        'display': ['Inter', 'system-ui', 'sans-serif'],
+        'body': ['Inter', 'system-ui', 'sans-serif'],
+        'reading': ['"Source Serif 4"', 'Georgia', 'serif'],
       },
       borderRadius: {
-        'card': '24px',
+        'card': '28px',
         'pill': '100px',
         xl: "calc(var(--radius) + 4px)",
         lg: "var(--radius)",

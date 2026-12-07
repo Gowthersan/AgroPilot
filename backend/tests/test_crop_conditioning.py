@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 
+from app.inference.base import ModelUnavailableError
 from app.inference.crop_conditioning import build_conditioned_predictions
 
 
@@ -61,6 +62,15 @@ class CropConditioningTests(unittest.TestCase):
             result.raw_output["selection_strategy"],
             "global_top_k_no_crop_filter",
         )
+
+    def test_missing_configured_crop_classes_fail_closed(self) -> None:
+        with self.assertRaises(ModelUnavailableError):
+            build_conditioned_predictions(
+                probabilities=[1.0],
+                id2label={0: "Corn___Healthy"},
+                normalized_crop="riz",
+                crop_prefixes={"riz": ("Rice___",)},
+            )
 
 
 if __name__ == "__main__":

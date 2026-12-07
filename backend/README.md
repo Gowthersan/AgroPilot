@@ -1,13 +1,17 @@
 # agropilot-backend
 
-Backend FastAPI du MVP AgroPilot pour diagnostic agricole, recommandations prudentes, feedback utilisateur et préparation d'un futur dataset de réentraînement.
+L’API publique du MVP AgroPilot utilise NestJS. Le service FastAPI local exécute les modèles et produit le diagnostic.
+
+## Base de données cible
+
+L’API NestJS utilise PostgreSQL/Neon via Prisma, des sessions opaques hachées et un bucket compatible S3 pour les photos.
 
 ## Stack
 
 - Python 3.11+
 - FastAPI, Uvicorn, Pydantic v2
-- MongoDB avec Beanie ODM et PyMongo async
-- JWT avec `python-jose`, hash password avec `passlib` + `bcrypt`
+- NestJS, Prisma et PostgreSQL Neon pour la persistance
+- Sessions opaques hach�es et mots de passe bcrypt dans l�API NestJS
 - Upload multipart, Pillow/Numpy pour prétraitement image
 - NVIDIA Chat Completions pour le LLM Advisor
 - Modèles ML locaux montés depuis `app/models/models-ml`
@@ -15,7 +19,7 @@ Backend FastAPI du MVP AgroPilot pour diagnostic agricole, recommandations prude
 
 ## Dépendances
 
-L'image Docker installe uniquement ce fichier:
+L’image Docker installe PyTorch CPU avant de résoudre les dépendances ci-dessous.
 
 ```bash
 pip install -r requirements.txt
@@ -40,7 +44,7 @@ Variables clés:
 
 ```env
 ENABLE_REAL_MODELS=true
-ENABLE_MOCK_FALLBACK=true
+ENABLE_MOCK_FALLBACK=false
 ENABLE_MODEL_DOWNLOAD=false
 MODEL_LOAD_MODE=local
 MODEL_BASE_DIR=app/models/models-ml
@@ -54,12 +58,12 @@ MODEL_DEVICE=cpu
 
 ## Lancement Docker
 
-Le `docker-compose.yml` ne démarre pas MongoDB et ne pull aucune image de base de données. Il attend un MongoDB déjà disponible via `MONGODB_URI`.
+Compose lance NestJS et FastAPI. Renseigne la connexion PostgreSQL, le stockage et le jeton de service dans `.env`.
 
 Lancement:
 
 ```bash
-cp .env.example .env
+test -f .env || cp .env.example .env
 docker compose build
 docker compose up
 ```
@@ -67,11 +71,11 @@ docker compose up
 Dans `.env`:
 
 ```env
-ENABLE_REAL_MODELS=false
-ENABLE_MOCK_FALLBACK=true
+ENABLE_REAL_MODELS=true
+ENABLE_MOCK_FALLBACK=false
 ```
 
-Les modèles sont montés en lecture seule:
+Vérifie les modèles montés avec `docker compose run --rm --no-deps ml python scripts/verify_models.py`. Les modèles sont montés en lecture seule.
 
 ```yaml
 ./app/models/models-ml:/app/app/models/models-ml:ro
@@ -85,11 +89,11 @@ Ils ne sont pas copiés dans l'image Docker.
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env
+test -f .env || cp .env.example .env
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-MongoDB doit être lancé séparément ou fourni par un service externe. Adapte `MONGODB_URI` dans `.env` avant de démarrer l'API.
+Pour lancer l’API publique en local, utilise `npm ci`, `npm run prisma:generate`, `npm run build` et `npm start` dans `api/`.
 
 Swagger:
 
@@ -119,13 +123,13 @@ http://localhost:8000/docs
 ## Test Rapide
 
 ```bash
-curl -X POST "http://localhost:8000/api/v1/auth/register" ^
+curl -X POST "http://localhost:3001/api/v1/auth/register" ^
   -H "Content-Type: application/json" ^
   -d "{\"full_name\":\"Morel\",\"email\":\"morel@example.com\",\"password\":\"Password123\"}"
 ```
 
 ```bash
-curl -X POST "http://localhost:8000/api/v1/diagnosis/analyze" ^
+curl -X POST "http://localhost:3001/api/v1/diagnosis/analyze" ^
   -H "Authorization: Bearer TOKEN" ^
   -F "crop=manioc" ^
   -F "location=Libreville" ^
@@ -135,13 +139,13 @@ curl -X POST "http://localhost:8000/api/v1/diagnosis/analyze" ^
 Pour éviter de deviner la valeur `crop`, récupère les signaux supportés:
 
 ```bash
-curl "http://localhost:8000/api/v1/crops/signals"
+curl "http://localhost:3001/api/v1/crops/signals"
 ```
 
 Chat agricole authentifié utilisant le LLM NVIDIA configuré côté serveur:
 
 ```bash
-curl -X POST "http://localhost:8000/api/v1/assistant/chat" ^
+curl -X POST "http://localhost:3001/api/v1/assistant/chat" ^
   -H "Authorization: Bearer TOKEN" ^
   -H "Content-Type: application/json" ^
   -d "{\"messages\":[{\"role\":\"user\",\"content\":\"Pourquoi mes feuilles jaunissent ?\"}],\"context\":{\"crop_names\":[\"Maïs\"]}}"
@@ -153,7 +157,7 @@ messages et un contexte agricole borné.
 Puis crée une culture/parcelle avec le signal modèle canonique:
 
 ```bash
-curl -X POST "http://localhost:8000/api/v1/crops" ^
+curl -X POST "http://localhost:3001/api/v1/crops" ^
   -H "Authorization: Bearer TOKEN" ^
   -H "Content-Type: application/json" ^
   -d "{\"model_signal\":\"manioc\",\"location\":\"Libreville\",\"plot_name\":\"Parcelle demo\"}"
@@ -162,7 +166,7 @@ curl -X POST "http://localhost:8000/api/v1/crops" ^
 Ou crée directement toutes les crops supportées par les modèles pour l'utilisateur connecté:
 
 ```bash
-curl -X POST "http://localhost:8000/api/v1/crops/model-defaults" ^
+curl -X POST "http://localhost:3001/api/v1/crops/model-defaults" ^
   -H "Authorization: Bearer TOKEN"
 ```
 
@@ -170,9 +174,9 @@ Ensuite, le diagnostic peut envoyer `crop_id` au lieu de renvoyer une chaîne `c
 
 ## Appel Depuis Expo
 
-- Web local: `http://localhost:8000/api/v1`
-- Android emulator: `http://10.0.2.2:8000/api/v1`
-- Téléphone physique: `http://IP_DE_TON_PC:8000/api/v1`
+- Web local: `http://localhost:3001/api/v1`
+- Android emulator: `http://10.0.2.2:3001/api/v1`
+- Téléphone physique: `http://IP_DE_TON_PC:3001/api/v1`
 
 Les origines CORS par défaut couvrent `localhost:8081`, `localhost:19006` et `localhost:3000`.
 
@@ -180,13 +184,14 @@ Les origines CORS par défaut couvrent `localhost:8081`, `localhost:19006` et `l
 
 `ModelRouter` choisit le modèle selon la culture:
 
-- manioc/cassava: `CASSAVA_MODEL_PATH`
-- maïs, tomate, pomme de terre, poivron, raisin, pomme: `GENERAL_RESNET_MODEL_PATH`
-- riz, blé, maïs, pomme de terre: `VIT_MODEL_PATH` en priorité ou fallback
-- culture inconnue: modèle général local avec warning
-- échec de modèle réel: `MockPlantDiseaseModel` si `ENABLE_MOCK_FALLBACK=true`
+- Manioc → CropNet.
+- Maïs et pomme de terre → ResNet, puis ViT en cas d’indisponibilité.
+- Tomate, poivron, raisin et pomme → ResNet.
+- Riz et blé → ViT.
 
-Le JSON retourné reste stable même quand le fallback mock est utilisé.
+Une culture non prise en charge reçoit `422 unsupported_crop`. Si aucun modèle compatible ne répond, l’API renvoie `503 model_unavailable`. Le mock exige `APP_ENV=test` et `ENABLE_MOCK_FALLBACK=true`.
+
+L’API renvoie `429 analysis_rate_limited` et `Retry-After` après cinq tentatives par compte et par fenêtre fixe de 60 secondes dans le processus NestJS. Le propriétaire du diagnostic obtient une URL de photo signée valable cinq minutes.
 
 ## LLM Advisor
 
@@ -247,12 +252,12 @@ docker compose logs -f api
 L'état détaillé des modèles, y compris `load_error`, reste disponible via:
 
 ```text
-GET /api/v1/health
+GET http://127.0.0.1:8000/health
 ```
 
 ## Feedback Et Dataset Futur
 
-Chaque diagnostic stocke image, prédictions, décisions, validation et commentaire utilisateur dans MongoDB. L'endpoint feedback permet:
+Chaque diagnostic stocke image, prédictions, décisions, validation et commentaire utilisateur dans PostgreSQL, avec une cl� d�image pointant vers le bucket Neon priv�. L'endpoint feedback permet:
 
 ```json
 {
@@ -264,7 +269,7 @@ Chaque diagnostic stocke image, prédictions, décisions, validation et commenta
 }
 ```
 
-`GET /api/v1/admin/export-training-data` extrait les diagnostics validés/corrigés pour préparer un futur dataset de réentraînement.
+Consulter le [protocole de collecte, de revue et d'export](../todo/collecte-phase-1-backend-ml.md) pour le consentement, la revue technique et la pagination des candidats.
 
 ## Limites MVP
 

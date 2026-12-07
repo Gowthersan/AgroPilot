@@ -1,24 +1,33 @@
-import SectionReveal from '@/components/SectionReveal'
-import UserPathwaySequence from '@/effects/UserPathwaySequence'
+const steps = [
+  {
+    title: 'Photographier le symptôme',
+    description: 'Prenez une photo nette, en lumière naturelle, où la partie atteinte est bien visible.',
+  },
+  {
+    title: 'Préciser la culture',
+    description: 'Indiquez la plante concernée. Le prototype s’appuie sur ce renseignement pour choisir le modèle d’analyse.',
+  },
+  {
+    title: 'Examiner la piste proposée',
+    description: 'Comparez le résultat à vos observations sur la parcelle. En cas de doute, demandez l’avis d’un technicien agricole avant d’intervenir.',
+  },
+]
 
 export default function PathwaySection() {
   return (
-    <section className="bg-deep-canopy py-24 lg:py-32">
-      <div className="section-container">
-        <div className="text-center max-w-[700px] mx-auto mb-16">
-          <SectionReveal>
-            <p className="font-body text-sm uppercase tracking-[0.2em] text-warm-ochre mb-4">
-              Parcours Utilisateur
-            </p>
-            <h2 className="font-display text-4xl lg:text-[56px] text-sun-bleached leading-[1.1] tracking-[-1.5px]">
-              Quatre étapes pour protéger vos cultures
-            </h2>
-          </SectionReveal>
-        </div>
-
-        <SectionReveal delay={0.2}>
-          <UserPathwaySequence />
-        </SectionReveal>
+    <section id="parcours" className="section-container pb-16 sm:pb-24">
+      <div className="rounded-card bg-deep-canopy p-6 text-sun-bleached sm:p-12">
+        <p className="eyebrow text-[#e5a18b]">Le parcours de diagnostic</p>
+        <h2 className="section-title">De la photo à une première piste</h2>
+        <ol className="mt-9 grid gap-8 md:grid-cols-3">
+          {steps.map((step, index) => (
+            <li key={step.title} className="border-t border-sun-bleached/25 pt-5">
+              <span className="text-sm font-semibold text-[#e5a18b]">Étape {index + 1}</span>
+              <h3 className="mt-2 text-xl font-semibold">{step.title}</h3>
+              <p className="mt-3 font-reading text-lg leading-relaxed text-sun-bleached/85">{step.description}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )

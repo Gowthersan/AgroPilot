@@ -9,11 +9,11 @@ interface PillButtonProps {
 }
 
 export default function PillButton({ children, variant = 'filled', onClick, className, href }: PillButtonProps) {
-  const baseClasses = 'inline-flex items-center justify-center px-8 py-3.5 rounded-pill font-body text-sm font-medium tracking-wide transition-all duration-300 cursor-pointer'
+  const baseClasses = 'inline-flex items-center justify-center px-8 py-3.5 rounded-pill font-body text-sm font-medium tracking-wide transition-colors motion-reduce:transition-none cursor-pointer'
 
   const variantClasses = {
-    filled: 'bg-lush-green text-white hover:bg-deep-canopy',
-    outlined: 'border border-deep-canopy text-deep-canopy bg-transparent hover:bg-deep-canopy hover:text-white',
+    filled: 'bg-deep-canopy text-sun-bleached hover:bg-[#3d3d3a]',
+    outlined: 'border border-deep-canopy text-deep-canopy bg-transparent hover:bg-deep-canopy hover:text-sun-bleached',
     ochre: 'bg-warm-ochre text-white hover:bg-[#B56A3B]',
   }
 

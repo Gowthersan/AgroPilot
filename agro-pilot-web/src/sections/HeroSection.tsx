@@ -1,98 +1,38 @@
-import { useRef, useEffect } from 'react'
-import gsap from 'gsap'
-import CropScannerVisualizer from '@/effects/CropScannerVisualizer'
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import PillButton from '@/components/PillButton'
 
 export default function HeroSection() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
-
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-
-    const elements = section.querySelectorAll('.hero-animate')
-    gsap.from(elements, {
-      y: 60,
-      opacity: 0,
-      duration: 1.4,
-      stagger: 0.2,
-      ease: 'power3.out',
-      delay: 0.3,
-    })
-  }, [])
-
   return (
-    <section
-      ref={sectionRef}
-      className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-sun-bleached"
-    >
-      {/* Background Video */}
-      <video
-        ref={videoRef}
-        autoPlay
-        muted
-        loop
-        playsInline
-        className="absolute inset-0 w-full h-full object-cover opacity-20"
-      >
-        <source src="/videos/vid-hero-loop.mp4" type="video/mp4" />
-      </video>
-
-      {/* Background Image Overlay */}
-      <div
-        className="absolute inset-0 bg-cover bg-center opacity-10"
-        style={{ backgroundImage: 'url(/images/img-hero-bg.jpg)' }}
-      />
-
-      {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-sun-bleached/60 via-sun-bleached/40 to-sun-bleached" />
-
-      {/* Content */}
-      <div className="relative z-10 section-container text-center py-32">
-        <div className="max-w-[900px] mx-auto">
-          {/* Label */}
-          <p className="hero-animate font-body text-sm uppercase tracking-[0.3em] text-moss-green mb-6">
-            Intelligence Artificielle Agricole
+    <section className="section-container pb-12 pt-14 sm:pb-20 sm:pt-20">
+      <p className="eyebrow">Projet agricole · Gabon</p>
+      <div className="mt-5 grid items-end gap-7 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
+        <h1 className="text-balance text-[clamp(2.85rem,6.4vw,6rem)] font-bold leading-[0.98] tracking-[-0.065em]">
+          Comprendre ce que révèle une feuille.
+        </h1>
+        <div>
+          <p className="font-reading text-xl leading-snug text-secondary-foreground sm:text-2xl">
+            AgroPilot développe un outil de diagnostic par photo pour aider les producteurs
+            à interpréter les symptômes de leurs cultures et à préparer la suite.
           </p>
-
-          {/* Title */}
-          <h1 className="hero-animate font-display text-5xl sm:text-6xl lg:text-[80px] text-deep-canopy leading-[1.1] tracking-[-2px] mb-8 text-balance">
-            Modernisons l'agriculture gabonaise, plante par plante
-          </h1>
-
-          {/* Subtitle */}
-          <p className="hero-animate font-body text-lg sm:text-xl text-deep-canopy/80 max-w-[600px] mx-auto mb-12 leading-relaxed">
-            Une infrastructure numérique dédiée au diagnostic intelligent des cultures 
-            et à la sécurité alimentaire de demain.
-          </p>
-
-          {/* CTA */}
-          <div className="hero-animate">
-            <PillButton
-              href="#contexte"
-              variant="outlined"
-              onClick={() => {
-                const target = document.querySelector('#contexte')
-                if (target) {
-                  gsap.to(window, {
-                    duration: 1,
-                    scrollTo: { y: target, offsetY: 80 },
-                    ease: 'power3.inOut',
-                  })
-                }
-              }}
-            >
-              Découvrir la vision
-            </PillButton>
-          </div>
-
-          {/* Scanner Visualizer */}
-          <div className="hero-animate mt-16">
-            <CropScannerVisualizer />
-          </div>
+          <PillButton href="#parcours" className="mt-6 gap-3">
+            Découvrir le parcours <ArrowDown size={16} aria-hidden="true" />
+          </PillButton>
         </div>
       </div>
+      <figure className="relative mt-10 overflow-hidden rounded-card bg-deep-canopy sm:mt-12">
+        <img
+          src="/images/img-hero-bg.jpg"
+          alt=""
+          className="h-[19rem] w-full object-cover sm:h-[28rem] lg:h-[34rem]"
+          fetchPriority="high"
+        />
+        <figcaption className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-deep-canopy px-5 py-4 text-sm text-sun-bleached sm:px-7">
+          <span>De l’observation au champ à la piste de diagnostic</span>
+          <a href="#contexte" aria-label="Lire le contexte du projet" className="rounded-full p-2 hover:bg-white/10">
+            <ArrowUpRight size={19} aria-hidden="true" />
+          </a>
+        </figcaption>
+      </figure>
     </section>
   )
 }

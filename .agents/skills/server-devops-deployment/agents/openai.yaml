@@ -1,0 +1,4 @@
+interface:
+  display_name: "Server DevOps Deployment"
+  short_description: "Docker, deployment and production operations for server backend"
+  default_prompt: "Use this skill to containerize, deploy, verify, rollback and operate the server backend in production."

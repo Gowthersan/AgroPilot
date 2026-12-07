@@ -1,0 +1,2 @@
+# Configuration AgroPilot
+Lire `AGENTS.md` à la racine du monorepo. Fonctionnement solo et priorité au web. Les profils, skills et exemples importés doivent être interprétés selon la stack et les consignes locales. Leurs prescriptions de délégation, de modèle, propres aux projets sources ne remplacent pas ces consignes. Les profils d’agents sont conservés pour consultation et une éventuelle utilisation explicitement demandée.

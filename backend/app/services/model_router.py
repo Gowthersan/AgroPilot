@@ -4,6 +4,7 @@ from time import perf_counter
 from typing import Any
 
 from app.core.config import Settings
+from app.core.exceptions import AppException
 from app.core.logging import get_logger
 from app.core.observability import instrument_service
 from app.inference.base import BaseInferenceModel, ModelPrediction
@@ -11,7 +12,7 @@ from app.inference.cropnet_cassava import CropNetCassavaModel
 from app.inference.hf_resnet_plant_disease import HFResNetPlantDiseaseModel
 from app.inference.mock_model import MockPlantDiseaseModel
 from app.inference.vit_crop_leaf_diseases import VITCropLeafDiseasesModel
-from app.services.crop_signal_catalog import CropSignal, CropSignalCatalog
+from app.services.crop_signal_catalog import CropSignalCatalog
 
 logger = get_logger(__name__)
 
@@ -45,15 +46,17 @@ class ModelRouter:
             self.load_warnings.append("Real models disabled by configuration.")
         else:
             await self._load_real_models()
-        if self.settings.enable_mock_fallback:
+        if self.settings.allow_mock_inference:
             await self.models["mock_plant_disease"].load()
 
     async def predict(self, image_path: str, metadata: dict[str, Any]) -> ModelPrediction:
-        crop = (metadata.get("normalized_crop") or "").lower().strip()
-        candidates, reason, warnings = self._candidate_models(crop)
-        warnings.extend(self.load_warnings)
+        signal = self.signal_catalog.require_supported(metadata.get("normalized_crop"))
+        crop = signal.model_signal
+        metadata = {**metadata, "normalized_crop": crop}
+        warnings = [*self.load_warnings]
+        reason = f"Culture {signal.model_signal} reconnue. Modèle prioritaire : {signal.primary_model}."
 
-        for model_key in candidates:
+        for model_key in signal.supported_models:
             result = await self._predict_with_model(
                 model_key=model_key,
                 image_path=image_path,
@@ -65,9 +68,9 @@ class ModelRouter:
             if result is not None:
                 return result
 
-        if self.settings.enable_mock_fallback:
+        if self.settings.allow_mock_inference:
             return await self._mock_fallback(image_path, metadata, crop, warnings)
-        raise RuntimeError("No inference model available")
+        raise AppException("No inference model available", 503, code="model_unavailable")
 
     def status(self) -> dict[str, Any]:
         return {
@@ -225,35 +228,6 @@ class ModelRouter:
             },
         )
         return result
-
-    def _candidate_models(self, crop: str) -> tuple[list[str], str, list[str]]:
-        warnings: list[str] = []
-        signal = self.signal_catalog.get_supported(crop)
-        if signal is not None:
-            return self._supported_candidates(signal, warnings)
-        warnings.append(
-            "Culture inconnue ou peu supportée: diagnostic indicatif avec modèle général."
-        )
-        return (
-            ["hf_resnet_plant_disease", "vit_crop_leaf_diseases"],
-            "Culture non reconnue: routage vers modèle général avec prudence.",
-            warnings,
-        )
-
-    def _supported_candidates(
-        self,
-        signal: CropSignal,
-        warnings: list[str],
-    ) -> tuple[list[str], str, list[str]]:
-        candidates = [*signal.supported_models]
-        if "hf_resnet_plant_disease" not in candidates:
-            candidates.append("hf_resnet_plant_disease")
-        return (
-            candidates,
-            f"Culture {signal.model_signal} reconnue: routage prioritaire vers "
-            f"{signal.primary_model}.",
-            warnings,
-        )
 
     def _duration_ms(self, started_at: float) -> float:
         return round((perf_counter() - started_at) * 1000, 2)

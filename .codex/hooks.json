@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .agents/scripts/agropilot-workflow-hook.cjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

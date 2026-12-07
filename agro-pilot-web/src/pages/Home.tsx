@@ -13,14 +13,17 @@ import CTASection from '@/sections/CTASection'
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-sun-bleached">
+    <div id="accueil" className="min-h-screen">
+      <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:p-4">
+        Aller au contenu
+      </a>
       <Header />
-      <main>
+      <main id="contenu" tabIndex={-1}>
         <HeroSection />
         <ContextSection />
         <VisionSection />
-        <FeaturesSection />
         <PathwaySection />
+        <FeaturesSection />
         <EcosystemSection />
         <InnovationSection />
         <RoadmapSection />

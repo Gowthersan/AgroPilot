@@ -9,9 +9,11 @@ WORKDIR /app
 COPY requirements.txt .
 
 RUN pip install --upgrade pip \
+    && pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.12.0+cpu" \
     && pip install -r requirements.txt
 
 COPY app ./app
+COPY scripts/verify_models.py ./scripts/verify_models.py
 RUN mkdir -p uploads app/models/models-ml
 
 EXPOSE 8000

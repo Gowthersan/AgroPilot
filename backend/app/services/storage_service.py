@@ -8,7 +8,6 @@ from fastapi import UploadFile, status
 from app.core.config import Settings
 from app.core.exceptions import AppException
 from app.core.observability import instrument_service
-from app.models.image_asset import ImageAsset
 from app.utils.image_preprocessing import InvalidImageError, image_quality_metadata, save_rgb_jpeg
 
 
@@ -51,9 +50,7 @@ class StorageService:
             raise AppException(str(exc), status.HTTP_400_BAD_REQUEST) from exc
         metadata.update(image_quality_metadata(str(destination)))
 
-        public_url = f"/uploads/{user_id}/{diagnosis_id}/image.jpg"
-        if self.settings.s3_enabled:
-            public_url = await self._upload_to_s3(destination, public_url)
+        public_url = ""
 
         return StoredImage(
             public_url=public_url,
@@ -61,28 +58,3 @@ class StorageService:
             size_bytes=destination.stat().st_size,
             metadata=metadata,
         )
-
-    async def record_asset(
-        self,
-        *,
-        user_id: str,
-        diagnosis_id: str,
-        file: UploadFile,
-        stored_image: StoredImage,
-    ) -> ImageAsset:
-        asset = ImageAsset(
-            user_id=user_id,
-            diagnosis_id=diagnosis_id,
-            original_filename=file.filename,
-            content_type=file.content_type,
-            storage_backend="local",
-            local_path=stored_image.local_path,
-            public_url=stored_image.public_url,
-            size_bytes=stored_image.size_bytes,
-            metadata=stored_image.metadata,
-        )
-        await asset.insert()
-        return asset
-
-    async def _upload_to_s3(self, destination: Path, fallback_url: str) -> str:
-        return fallback_url

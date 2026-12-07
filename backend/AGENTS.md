@@ -2,10 +2,15 @@
 
 ## Périmètre
 
-- Ce dossier contient l'API FastAPI, MongoDB/Beanie, l'inférence ML et les intégrations externes.
+- Ce dossier contient l'API FastAPI, PostgreSQL, l'inférence ML et les intégrations externes.
 - Préserver la séparation `routes -> services -> models/inference`.
 - Les routes valident et délèguent; la logique métier reste dans les services.
 - Les téléchargements de modèles sont manuels. Aucun modèle ne doit être téléchargé au démarrage de l'API.
+
+## Persistance
+
+- L’API applicative NestJS utilise PostgreSQL via Prisma. FastAPI assure l’inférence. Vérifier l’inventaire des données historiques avant toute reprise ou suppression d’une ressource MongoDB.
+- Lors de la reprise, préserver les contrats API et préparer le schéma relationnel, les migrations versionnées et la vérification des données existantes. Valider la couche d’accès Python avant d’ajouter une dépendance.
 
 ## Observabilité obligatoire
 
@@ -69,3 +74,9 @@ Tout commit produit par un agent doit inclure:
 ```text
 Co-Authored-By: Codex <noreply@openai.com>
 ```
+
+## Configuration AI Blueprint partagée
+Appliquer aussi le `AGENTS.md` racine et les règles pertinentes de `../.agents/rules/`. La bibliothèque commune est dans `../.agents/skills/`. Pour la roadmap backend et ML, appliquer la délégation prévue par la règle de suivi des phases. Les instructions spécifiques de ce dossier restent applicables. La priorité actuelle porte sur le web. Toute reprise applicative de ce dossier dépend de la demande utilisateur.
+
+## Roadmap backend et ML
+Pour les travaux sur la checklist, appliquer [la règle de suivi des phases](../.agents/rules/backend-ml-phases.md) et le skill agropilot-ml-phases.

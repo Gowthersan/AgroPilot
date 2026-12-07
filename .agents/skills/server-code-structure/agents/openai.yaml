@@ -1,0 +1,4 @@
+interface:
+  display_name: "Server Code Structure"
+  short_description: "Clean backend file organization and architecture for server code"
+  default_prompt: "Use this skill to organize backend code, files, layers, features, types, routes, controllers, services, repositories and Swagger documentation cleanly."

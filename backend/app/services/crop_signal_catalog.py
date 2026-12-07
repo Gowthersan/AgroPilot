@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from app.core.exceptions import AppException
 from app.core.observability import instrument_service
 
 
@@ -35,6 +36,12 @@ class CropSignalCatalog:
             return None
         return self._signals.get(model_signal)
 
+    def require_supported(self, crop: str | None) -> CropSignal:
+        signal = self.get_supported(crop)
+        if signal is None:
+            raise AppException("Crop not supported", 422, code="unsupported_crop")
+        return signal
+
     def normalize(self, crop: str | None) -> tuple[str | None, float]:
         if not crop:
             return None, 0.0
@@ -44,9 +51,6 @@ class CropSignalCatalog:
         exact = self._exact_signal(value)
         if exact is not None:
             return exact, 0.92
-        partial = self._partial_signal(value)
-        if partial is not None:
-            return partial, 0.82
         return value, 0.55
 
     def display_name(self, model_signal: str | None) -> str | None:
@@ -94,13 +98,6 @@ class CropSignalCatalog:
         for model_signal, aliases in self.aliases.items():
             candidates = [model_signal, *aliases]
             if value in [candidate.lower() for candidate in candidates]:
-                return model_signal
-        return None
-
-    def _partial_signal(self, value: str) -> str | None:
-        for model_signal, aliases in self.aliases.items():
-            candidates = [model_signal, *aliases]
-            if any(candidate.lower() in value for candidate in candidates):
                 return model_signal
         return None
 

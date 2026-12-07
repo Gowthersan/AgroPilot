@@ -226,3 +226,13 @@ docker-compose.override.yml
 *.tgz
 *.7z
 *.rar
+
+# Shared AgroPilot AI Blueprint configuration
+!/.agents/
+!/.agents/**
+!/.codex/
+!/.codex/**
+/.agents/**/node_modules/
+/.codex/**/node_modules/
+/.agents/**/*.log
+/.codex/**/*.log

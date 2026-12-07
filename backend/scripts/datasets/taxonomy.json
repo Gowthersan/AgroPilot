@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "policy": "Append new IDs; never renumber existing classes. Source labels remain preserved.",
+  "classes": [
+    {"class_id": 0, "class_key": "maize:gray_leaf_spot"},
+    {"class_id": 1, "class_key": "maize:common_rust"},
+    {"class_id": 2, "class_key": "maize:northern_leaf_blight"},
+    {"class_id": 3, "class_key": "maize:healthy"},
+    {"class_id": 4, "class_key": "maize:leaf_blight_unspecified"},
+    {"class_id": 5, "class_key": "maize:rust_unspecified"},
+    {"class_id": 6, "class_key": "cassava:bacterial_blight"},
+    {"class_id": 7, "class_key": "cassava:brown_streak_disease"},
+    {"class_id": 8, "class_key": "cassava:green_mottle"},
+    {"class_id": 9, "class_key": "cassava:mosaic_disease"},
+    {"class_id": 10, "class_key": "cassava:healthy"}
+  ]
+}

@@ -4,38 +4,38 @@
 
 @layer base {
   :root {
-    --background: 40 20% 96%;
-    --foreground: 150 40% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 150 40% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 150 40% 11%;
-    --primary: 100 55% 20%;
-    --primary-foreground: 40 20% 96%;
-    --secondary: 100 12% 90%;
-    --secondary-foreground: 150 40% 11%;
-    --muted: 100 12% 90%;
-    --muted-foreground: 100 18% 32%;
-    --accent: 25 55% 54%;
-    --accent-foreground: 0 0% 100%;
+    --background: 51 19% 93%;
+    --foreground: 0 0% 10%;
+    --card: 48 33% 97%;
+    --card-foreground: 0 0% 10%;
+    --popover: 48 33% 97%;
+    --popover-foreground: 0 0% 10%;
+    --primary: 60 2% 8%;
+    --primary-foreground: 51 19% 93%;
+    --secondary: 53 12% 90%;
+    --secondary-foreground: 0 0% 10%;
+    --muted: 53 12% 90%;
+    --muted-foreground: 60 2% 24%;
+    --accent: 15 54% 35%;
+    --accent-foreground: 48 33% 97%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 100 12% 85%;
-    --input: 100 12% 85%;
-    --ring: 100 55% 20%;
+    --border: 52 10% 84%;
+    --input: 52 10% 84%;
+    --ring: 60 2% 8%;
     --radius: 0.625rem;
-    --sidebar-background: 40 20% 96%;
-    --sidebar-foreground: 150 40% 11%;
-    --sidebar-primary: 100 55% 20%;
-    --sidebar-primary-foreground: 40 20% 96%;
-    --sidebar-accent: 100 12% 90%;
-    --sidebar-accent-foreground: 150 40% 11%;
-    --sidebar-border: 100 12% 85%;
-    --sidebar-ring: 100 55% 20%;
+    --sidebar-background: 51 19% 93%;
+    --sidebar-foreground: 0 0% 10%;
+    --sidebar-primary: 60 2% 8%;
+    --sidebar-primary-foreground: 51 19% 93%;
+    --sidebar-accent: 53 12% 90%;
+    --sidebar-accent-foreground: 0 0% 10%;
+    --sidebar-border: 52 10% 84%;
+    --sidebar-ring: 60 2% 8%;
   }
 
   body {
-    @apply bg-sun-bleached text-deep-canopy font-body;
+    @apply bg-background text-foreground font-body;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -51,7 +51,27 @@
 
 @layer components {
   .section-container {
-    @apply w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8;
+    @apply w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10;
+  }
+
+  .editorial-section {
+    @apply border-t border-border py-12 sm:py-20;
+  }
+
+  .editorial-grid {
+    @apply grid gap-6 md:grid-cols-[1fr_1.2fr] md:gap-12 lg:gap-20;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.12em] text-accent;
+  }
+
+  .section-title {
+    @apply mt-3 text-balance text-3xl font-bold leading-tight tracking-[-0.045em] sm:text-4xl lg:text-5xl;
+  }
+
+  .reading-copy {
+    @apply max-w-prose font-reading text-lg leading-relaxed text-secondary-foreground sm:text-xl;
   }
 
   .text-balance {
@@ -158,25 +178,21 @@
   transform: translateY(0);
 }
 
-/* Smooth scroll */
-html {
-  scroll-behavior: smooth;
+[id] {
+  scroll-margin-top: 5.5rem;
 }
 
-/* Hide scrollbar but keep functionality */
-body::-webkit-scrollbar {
-  width: 8px;
+#accueil {
+  scroll-margin-top: 0;
 }
 
-body::-webkit-scrollbar-track {
-  background: #F7F4F0;
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }
 
-body::-webkit-scrollbar-thumb {
-  background: #4A6B36;
-  border-radius: 4px;
-}
-
-body::-webkit-scrollbar-thumb:hover {
-  background: #2D5016;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }

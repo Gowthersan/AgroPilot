@@ -1,9 +1,23 @@
 services:
   api:
     build:
+      context: ./api
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      API_PORT: "3001"
+      ML_SERVICE_URL: http://ml:8000
+    ports:
+      - "3001:3001"
+    depends_on:
+      - ml
+    restart: unless-stopped
+  ml:
+    build:
       context: .
       dockerfile: Dockerfile
-    container_name: agropilot-api
+    container_name: agropilot-ml
     env_file:
       - .env
     environment:
@@ -14,8 +28,7 @@ services:
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
-      - ./uploads:/app/uploads
       - ./app/models/models-ml:/app/app/models/models-ml:ro
     restart: unless-stopped

@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
-from app.inference.base import PredictionItem
+from app.inference.base import ModelUnavailableError, PredictionItem
 
 
 @dataclass(frozen=True)
@@ -49,6 +49,9 @@ def build_conditioned_predictions(
         item for item in ranked if str(item["raw_label"]) in shared_labels
     ]
 
+    if prefixes and not crop_ranked:
+        raise ModelUnavailableError("The model has no classes for the configured crop")
+
     if crop_ranked:
         candidates = sorted(
             [*crop_ranked, *shared_ranked],
@@ -58,11 +61,7 @@ def build_conditioned_predictions(
         selection_strategy = "crop_conditioned_original_probabilities"
     else:
         candidates = ranked
-        selection_strategy = (
-            "global_top_k_no_matching_crop_classes"
-            if prefixes
-            else "global_top_k_no_crop_filter"
-        )
+        selection_strategy = "global_top_k_no_crop_filter"
 
     selected = candidates[: min(top_k, len(candidates))]
     predictions = [
@@ -83,12 +82,6 @@ def build_conditioned_predictions(
             f"({crop_probability_mass:.1%}). L'image est probablement hors du domaine "
             "du modele, qui attend principalement une photo de feuille."
         )
-    if prefixes and not crop_ranked:
-        warnings.append(
-            "Le modele ne contient aucune classe correspondant a la culture cible; "
-            "le classement global a ete conserve."
-        )
-
     return ConditionedPredictionResult(
         predictions=predictions,
         raw_output={

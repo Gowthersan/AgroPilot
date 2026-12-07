@@ -13,7 +13,7 @@
 - Ne pas modifier `ios/` ou `android/` directement si la configuration peut etre exprimee par Expo Config ou un config plugin.
 
 ## Skills locaux prioritaires
-- Pour toute ecriture, modification, revue ou refactor de code, lire et appliquer `$clean-code` depuis `C:/Users/morel/.codex/skills/clean-code/SKILL.md`.
+- Pour toute ecriture, modification, revue ou refactor de code, lire et appliquer `../.agents/skills/agropilot-clean-code/SKILL.md`.
 - Avant de creer, deplacer ou modifier un fichier applicatif, lire et appliquer `.agents/PROJECT_STRUCTURE.md`.
 - Pour toute UI, navigation ou route, lire `.agents/skills/building-native-ui/SKILL.md`.
 - Pour les appels API, cache ou mode hors ligne, lire `.agents/skills/native-data-fetching/SKILL.md`.
@@ -98,3 +98,6 @@ Co-Authored-By: Codex <noreply@openai.com>
 ## Communication
 - Repondre directement avec les decisions, compromis, risques et validations utiles.
 - Signaler brievement tout skill manquant, test impossible ou contrainte de plateforme.
+
+## Configuration AI Blueprint partagée
+Appliquer aussi le `AGENTS.md` racine et les règles pertinentes de `../.agents/rules/`. La bibliothèque commune est dans `../.agents/skills/`. Fonctionnement solo. Les instructions spécifiques de ce dossier restent applicables. La priorité actuelle porte sur le web. Toute reprise applicative de ce dossier dépend de la demande utilisateur.

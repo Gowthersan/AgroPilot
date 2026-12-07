@@ -32,15 +32,30 @@ jobs:
         working-directory: backend
     env:
       APP_ENV: test
-      MONGODB_REQUIRED: "false"
       ENABLE_REAL_MODELS: "false"
       ENABLE_MOCK_FALLBACK: "true"
       ENABLE_MODEL_DOWNLOAD: "false"
       ENABLE_LLM_ADVISOR: "false"
-      JWT_SECRET_KEY: CHANGE_ME_32_CHARACTERS_SECRET
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: backend/api/package-lock.json
+
+      - name: Validate Prisma and build the API
+        working-directory: backend/api
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/agropilot
+        run: |
+          npm ci
+          npm run prisma:validate
+          npm run prisma:generate
+          npm run build
 
       - name: Set up Python
         uses: actions/setup-python@v5

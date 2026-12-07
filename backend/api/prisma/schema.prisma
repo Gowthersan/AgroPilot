@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model User {
+  id String @id @default(uuid())
+  full_name String
+  email String @unique
+  password_hash String
+  phone String?
+  role String @default("farmer")
+  location String?
+  preferred_language String @default("fr")
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  sessions Session[]
+  crops Crop[]
+  diagnoses Diagnosis[]
+  feedback Feedback[]
+}
+model Session {
+  id String @id @default(uuid())
+  token_hash String @unique
+  user_id String
+  expires_at DateTime
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@index([user_id])
+}
+model Crop {
+  id String @id @default(uuid())
+  user_id String
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  name String
+  model_signal String?
+  scientific_name String?
+  local_name String?
+  variety String?
+  location String?
+  plot_name String?
+  status String @default("unknown")
+  latest_health_score Int?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  diagnoses Diagnosis[]
+  @@index([user_id])
+}
+model Diagnosis {
+  id String @id
+  user_id String
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  crop_id String?
+  crop Crop? @relation(fields: [crop_id], references: [id], onDelete: SetNull)
+  crop_input String?
+  normalized_crop String?
+  image_key String
+  selected_model String
+  model_predictions Json
+  model_raw_output Json?
+  plot_name String?
+  consent_training Boolean @default(false)
+  consent_training_recorded_at DateTime?
+  consent_training_version String?
+  label_final String?
+  reviewed_by String?
+  reviewed_at DateTime?
+  top_prediction Json?
+  confidence Float
+  health_score Int
+  severity String
+  status String
+  symptoms Json
+  brief_diagnosis String
+  decisions Json
+  warnings Json
+  llm_summary Json?
+  user_validation String @default("pending")
+  user_comment String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  feedback Feedback[]
+  @@index([user_id, created_at])
+  @@index([user_validation])
+}
+model Feedback {
+  id String @id @default(uuid())
+  diagnosis_id String
+  diagnosis Diagnosis @relation(fields: [diagnosis_id], references: [id], onDelete: Cascade)
+  user_id String
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  validation String
+  corrected_crop String?
+  corrected_disease String?
+  comment String?
+  useful_decisions Boolean?
+  created_at DateTime @default(now())
+  @@index([diagnosis_id])
+  @@index([user_id])
+}

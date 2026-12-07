@@ -21,25 +21,10 @@ class Settings(BaseSettings):
         ]
     )
 
-    mongodb_uri: str = "mongodb://mongo:27017"
-    mongodb_db_name: str = "agropilot_mvp"
-    mongodb_tls: bool | None = None
-    mongodb_tls_ca_file: str | None = None
-    mongodb_tls_disable_ocsp_endpoint_check: bool = False
-    mongodb_tls_allow_invalid_certificates: bool = False
-    mongodb_server_selection_timeout_ms: int = 10000
-    mongodb_connect_timeout_ms: int = 10000
-    mongodb_socket_timeout_ms: int = 20000
-    mongodb_required: bool = False
-
-    jwt_secret_key: str = "CHANGE_ME_32_CHARACTERS_SECRET"
-    jwt_algorithm: str = "HS256"
-    jwt_access_token_expire_minutes: int = 1440
-
     model_router_mode: str = "hybrid"
-    enable_real_models: bool = False
+    enable_real_models: bool = True
     enable_llm_advisor: bool = True
-    enable_mock_fallback: bool = True
+    enable_mock_fallback: bool = False
     enable_model_download: bool = False
     model_load_mode: str = "local"
 
@@ -64,11 +49,7 @@ class Settings(BaseSettings):
     upload_dir: str = "uploads"
     max_upload_size_mb: int = 10
 
-    s3_enabled: bool = False
-    s3_endpoint: str | None = None
-    s3_access_key: str | None = None
-    s3_secret_key: str | None = None
-    s3_bucket: str = "agropilot-diagnostics"
+    ml_internal_token: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -95,6 +76,10 @@ class Settings(BaseSettings):
                     text = text.strip("[]")
             return [item.strip().strip('"').strip("'") for item in text.split(",") if item.strip()]
         return []
+
+    @property
+    def allow_mock_inference(self) -> bool:
+        return self.app_env.strip().lower() == "test" and self.enable_mock_fallback
 
     @property
     def max_upload_size_bytes(self) -> int:

@@ -1,0 +1,398 @@
+[
+  {
+    "distance": 0,
+    "left": "27aaab7f7cd1107dbb7748732dd8ca755b48ef2f63c482614f200284d7e7cc27",
+    "right": "2480ed201c2e1daa51362028d64a73309f13281d9e69e759223eead9443fbc3d",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 0,
+    "left": "0fade78d1da6db166706d67f56c46f48b38b8b6baede4b961693a6974deed50e",
+    "right": "ebd78b674729b75668cdf0ccdaa4ef340b9ff874732c712ee853721855638dfe",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 0,
+    "left": "094d6ed1648d913d7ab76425a79d713a0a73103d5a8a0e5b61742e5ff84dc049",
+    "right": "7967f7ae15b87ef9d495257ef20b1f2d52084a916c089b2f6b028e981964fe58",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 4,
+    "left": "0e429d72f313f0ff0581370951f50ef6c98ea57f8524919e6ba70b06f54a955f",
+    "right": "35a46a4e8e9046f47e0a0a7f0f7358dc94ed486ead32f2d424e5e3e0d73092dc",
+    "method": "dhash",
+    "decision": "different",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 0,
+    "left": "f04edf920cc3a1d9f8b84251912b75b17cd6fb286bd7437b5a11cce6c964ad4b",
+    "right": "48da42539e5157a37bb8a300618e550980abd1c9678ef2541ddafcdc193f2bab",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 0,
+    "left": "74e6de0bfd53d48441fed6012b65442b38fd4c8dda7226acd64923820911de79",
+    "right": "b6a72f9d519d068d4140ce1c86d19ac5f667177473abb05f05808166777c26d2",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 0,
+    "left": "e948dbd0aaf5d4f2a866180fe72e5f2aad707e3c88d1fe3e8c3b9f18556d86de",
+    "right": "e2fa142b8ff848e5b4c34c1f56cccce485013abb3f799913112c016f4974583c",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 3,
+    "left": "3c0b30a504d749f5b56ba323c27462212fd9d6b53a3bb4dcd77b3be5054b4112",
+    "right": "44c165d51b54b2db7ed045c44fac2d241442ccb32883cbd4290f7d65b6c9deea",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 0,
+    "left": "7d30ee949a4f6b644608b17544752a7261af44525de30978a7e9693cb04458d1",
+    "right": "e5d2f2c60c71490ebc0f01e6c9f289c73fbdabeca792e4db3e7187dd87bb8401",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 0,
+    "left": "f440b3998755a05637a8cbec3498a77fce01669389eeaa565cf7c51475636547",
+    "right": "8363209a4ec38e3dc17bd47b9e941d211febb27c531a8c39a6ce293c9fe482b7",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 4,
+    "left": "c72b190c7997e78be5ed60fdaf07da6bde2f13e8e708394b1ab011e6cc3df6cb",
+    "right": "f41e4f89ef8469b54fe883a1a8fec808ace055cc89a48199f585bd27b5f489c1",
+    "method": "dhash",
+    "decision": "different",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 4,
+    "left": "d07bb13a45ef05f5e565718de534f38e3072ad5cb91a59abbd3d7258105c8c08",
+    "right": "5fbf786a79d05ff6c02854e400701cfc6b4eed621f793293814e8ec8a1ee8143",
+    "method": "dhash",
+    "decision": "uncertain",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 3,
+    "left": "62119d45feab7840ece5fc842748e7d1087a3f3720f09150998001478d6f4aac",
+    "right": "4c38c570060f1d896fe6fcef4d9576b94496fd0db59646c772ae50413c076ceb",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 4,
+    "left": "60d42927fbb2abae6286b6d7359ca604e70bffa217ea5c9cdc1304a87a17dbea",
+    "right": "a94c0c8fe77c75a388b301a43e99c51f62955c7a8252013c1b8917480c1e650e",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 2,
+    "left": "a870752505ab30492b3ce6d0591e072eb8cf84bd6763255af623b4c7cb6638c8",
+    "right": "41b3209f527beddcb8c8d5a7a469bb13b517f61592aafdb8b231b655675a6131",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 0,
+    "left": "df264751eb1451f8f5ba88f6506a64a0cb13fd833039aba1b9c4667d9695f12e",
+    "right": "38a219a398410a4d8dcb474116179a2f27957908df3c80c0bc83c9b08b12bc8e",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 1,
+    "left": "7b8902e06be69bca10b4b499e8f6edada62e8a9df1bcb6e7de150c1a98f1b97f",
+    "right": "a39822e7786a33a84f0894ff92a9662f9f20df5bc040c048cf8016342869693d",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 3,
+    "left": "ecc521aa568f07a182594a8411dcbf64b2fe7191b5f68b05c7f6e3a5bcc20a6d",
+    "right": "7d20bbba07e148caf2e7b016d4ac44242f1e2df2e542c5752b0132318472214e",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 3,
+    "left": "085f59b8dda61751a2f046b7278c5b9e1a95bb09226bea8cca8b3d9d290a3c30",
+    "right": "ba8f59066fea853ef16d7ad72dd400b376ad28c00702b3063651d8c7b67817a0",
+    "method": "dhash",
+    "decision": "same_subject",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 2,
+    "left": "ad910d7f1b69fa29a6c19f4929915660db078b907bfad3db2dfb5d370ef18782",
+    "right": "f42bba45a6c26824dd83f5e1e2dac33c9157d05b35d1f658d0a7ef191561c90d",
+    "method": "dhash",
+    "decision": "same_subject",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 0,
+    "left": "41c53e5275382619a768f622a119f63a4b2fa50cc1ab4312d9197eb0faa85959",
+    "right": "6081fbe1d4ee86db2770c9b638fb4f86eff690d581e949112957d3e5f1f7344d",
+    "method": "dhash",
+    "decision": "same_subject",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "distance": 4,
+    "left": "bf99bb5f44651c7266472a15bb2c7e71946423ce07bb3bb47c2bd26731124431",
+    "right": "e7d00df9cd01f2da9eeac727d14a5ad25936a02449c1827489bbc656375eaa5c",
+    "method": "dhash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "dhash-pairs contact sheets, both images compared; no disease label adjudication"
+  },
+  {
+    "left": "094d6ed1648d913d7ab76425a79d713a0a73103d5a8a0e5b61742e5ff84dc049",
+    "right": "7967f7ae15b87ef9d495257ef20b1f2d52084a916c089b2f6b028e981964fe58",
+    "distance": 0,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "74e6de0bfd53d48441fed6012b65442b38fd4c8dda7226acd64923820911de79",
+    "right": "b6a72f9d519d068d4140ce1c86d19ac5f667177473abb05f05808166777c26d2",
+    "distance": 0,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "e948dbd0aaf5d4f2a866180fe72e5f2aad707e3c88d1fe3e8c3b9f18556d86de",
+    "right": "e2fa142b8ff848e5b4c34c1f56cccce485013abb3f799913112c016f4974583c",
+    "distance": 2,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "3c0b30a504d749f5b56ba323c27462212fd9d6b53a3bb4dcd77b3be5054b4112",
+    "right": "44c165d51b54b2db7ed045c44fac2d241442ccb32883cbd4290f7d65b6c9deea",
+    "distance": 2,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "2f1c78096080daa61ffb2a86a782c05611e1c9e27eebc497822d7891a37b6783",
+    "right": "7c0b8515fd481e89a706f5580b6799010082e646d4407992727812f92461251c",
+    "distance": 2,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "7d30ee949a4f6b644608b17544752a7261af44525de30978a7e9693cb04458d1",
+    "right": "e5d2f2c60c71490ebc0f01e6c9f289c73fbdabeca792e4db3e7187dd87bb8401",
+    "distance": 0,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "f440b3998755a05637a8cbec3498a77fce01669389eeaa565cf7c51475636547",
+    "right": "8363209a4ec38e3dc17bd47b9e941d211febb27c531a8c39a6ce293c9fe482b7",
+    "distance": 0,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "8bfa917baf885c410b22b8675882ca24197b36fa5a35c8bd897671369fb5ad2f",
+    "right": "50cb010281682a7a4ed4309fed78a2f91b6e24e2c536d326a01974247fa618ce",
+    "distance": 6,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "ad12b4d0dc34187cfe3bca8a049efc659cb418565868bd60f1dfa3360b43deac",
+    "right": "c8396a53bb4e60a9f2c6c5a897d412c9f0f4706c5ca443f547991d3255038ff5",
+    "distance": 6,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "45d2ec3a342a7f86a6632c4e6d09eec289a0a6889a589c835442b3b8c9096678",
+    "right": "75c20594f464d0c261ab9b57bb8510962744efc1d51988d54d21722cf0bd2481",
+    "distance": 6,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "a870752505ab30492b3ce6d0591e072eb8cf84bd6763255af623b4c7cb6638c8",
+    "right": "41b3209f527beddcb8c8d5a7a469bb13b517f61592aafdb8b231b655675a6131",
+    "distance": 4,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "12d8eb7f401bb337d34e5ab5dc999a746c705588e7860fbf4c47a412334f27e1",
+    "right": "a9031bd4c8b581e21ace7ee2082c537400cdad08d9f6c5216a50469589a86e54",
+    "distance": 4,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "e7741a27e2b14726f77c7760dea307f2cf560410209ac4e81a6e2451500af553",
+    "right": "f4e61bae1da488924fb2560090eff601358eb6854e42bb6553bd47bf2593c8d0",
+    "distance": 6,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "df264751eb1451f8f5ba88f6506a64a0cb13fd833039aba1b9c4667d9695f12e",
+    "right": "38a219a398410a4d8dcb474116179a2f27957908df3c80c0bc83c9b08b12bc8e",
+    "distance": 4,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "7b8902e06be69bca10b4b499e8f6edada62e8a9df1bcb6e7de150c1a98f1b97f",
+    "right": "a39822e7786a33a84f0894ff92a9662f9f20df5bc040c048cf8016342869693d",
+    "distance": 0,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "ecc521aa568f07a182594a8411dcbf64b2fe7191b5f68b05c7f6e3a5bcc20a6d",
+    "right": "7d20bbba07e148caf2e7b016d4ac44242f1e2df2e542c5752b0132318472214e",
+    "distance": 4,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "202c9d745194d845d8711a42767a0768f10ac293a60c91a753cac685778c6620",
+    "right": "a7b266dab670707bac21035bfd4fede909c54aa6bacb448b0a92cdce891a8894",
+    "distance": 6,
+    "method": "phash",
+    "decision": "same_subject",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "1b2865dca15c31389a8ef1573bd6d436093115cae15ac16503a483b8ea5f6b98",
+    "right": "c92638261261c2c9a734b8c75046f32355658d2b82d9c1a867307c15058b1a42",
+    "distance": 6,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "f6924368b64064bea31aefb8930231c6ffab2027a548cfb97ef015561d3f60f4",
+    "right": "b41632f677515bdeac66cb5b1704c668f6acb85434d17a6b4521e442f0340ed6",
+    "distance": 6,
+    "method": "phash",
+    "decision": "different",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "2aba6ce6f7150f53a9c37f87563802f48db48235aa931a09b6b3038787acd6fa",
+    "right": "fe39d000c1dc730765d7434efe553829989e9a34b5857c6658d3a3e8e515c799",
+    "distance": 6,
+    "method": "phash",
+    "decision": "uncertain",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "6d5edb39ebeb8f68548dc484b3e3f0e1f2a02d8fe0278e5934e07005edcc76b8",
+    "right": "e8a6ffb96cc80a05c3c3bb79d126c9e9d15cf2695d1d9d10d3fa57eaed643540",
+    "distance": 6,
+    "method": "phash",
+    "decision": "different",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  },
+  {
+    "left": "bf99bb5f44651c7266472a15bb2c7e71946423ce07bb3bb47c2bd26731124431",
+    "right": "e7d00df9cd01f2da9eeac727d14a5ad25936a02449c1827489bbc656375eaa5c",
+    "distance": 4,
+    "method": "phash",
+    "decision": "duplicate",
+    "reviewer": "Codex visual QC",
+    "review_basis": "phash-pairs contact sheets; no disease-label adjudication"
+  }
+]

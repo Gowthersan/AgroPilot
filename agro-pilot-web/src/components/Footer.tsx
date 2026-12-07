@@ -1,65 +1,57 @@
+import { ArrowUp } from 'lucide-react'
+
+const navigation = [
+  { label: 'Contexte', href: '#contexte' },
+  { label: 'Solution', href: '#solution' },
+  { label: 'Parcours de diagnostic', href: '#parcours' },
+  { label: 'Fonctionnalités', href: '#fonctionnalites' },
+  { label: 'Écosystème', href: '#ecosysteme' },
+  { label: 'Innovation', href: '#innovation' },
+  { label: 'Feuille de route', href: '#roadmap' },
+  { label: 'Équipe et partenaires', href: '#equipe' },
+  { label: 'Participation', href: '#cta' },
+]
+
 export default function Footer() {
   return (
-    <footer className="bg-deep-canopy text-sun-bleached py-16">
-      <div className="section-container">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
-          {/* Brand */}
-          <div className="md:col-span-2">
-            <h3 className="font-display text-3xl mb-4">TerreFlow</h3>
-            <p className="font-body text-sm text-sun-bleached/70 max-w-md leading-relaxed">
-              Infrastructure numérique agricole pour le Gabon et l'Afrique Centrale. 
-              Diagnostic intelligent par IA, collecte de données locales et modernisation 
-              de l'écosystème de production.
+    <footer className="bg-deep-canopy text-sun-bleached">
+      <div className="section-container py-12 sm:py-16">
+        <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_auto] lg:gap-14">
+          <div className="sm:col-span-2 lg:col-span-1">
+            <a href="#accueil" className="inline-flex items-center gap-2.5 rounded-sm text-3xl font-bold tracking-tight">
+              <span aria-hidden="true" className="size-3 rounded-full bg-warm-ochre" />
+              AgroPilot
+            </a>
+            <p className="mt-4 max-w-sm font-reading text-lg leading-relaxed text-sun-bleached/80">
+              Projet de diagnostic agricole par photo au Gabon. AgroPilot développe un prototype
+              pour aider les producteurs à comprendre les symptômes de leurs cultures.
             </p>
           </div>
-
-          {/* Links */}
-          <div>
-            <h4 className="font-body text-sm font-semibold uppercase tracking-wider mb-4 text-warm-ochre">
-              Navigation
-            </h4>
-            <ul className="space-y-3">
-              {['Contexte', 'Solution', 'Fonctionnalités', 'Écosystème', 'Roadmap'].map(item => (
-                <li key={item}>
-                  <a
-                    href={`#${item.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')}`}
-                    className="font-body text-sm text-sun-bleached/60 hover:text-sun-bleached transition-colors"
-                  >
-                    {item}
-                  </a>
+          <nav aria-labelledby="footer-navigation">
+            <h2 id="footer-navigation" className="text-sm font-semibold text-[#e5a18b]">Navigation</h2>
+            <ul className="mt-4 grid gap-x-5 gap-y-3 text-sm text-sun-bleached/80 lg:grid-cols-2">
+              {navigation.map(({ label, href }) => (
+                <li key={href}>
+                  <a href={href} className="underline-offset-4 hover:text-sun-bleached hover:underline">{label}</a>
                 </li>
               ))}
             </ul>
-          </div>
-
-          {/* Contact */}
+          </nav>
           <div>
-            <h4 className="font-body text-sm font-semibold uppercase tracking-wider mb-4 text-warm-ochre">
-              Contact
-            </h4>
-            <ul className="space-y-3">
-              <li className="font-body text-sm text-sun-bleached/60">
+            <h2 className="text-sm font-semibold text-[#e5a18b]">Contact</h2>
+            <address className="mt-4 space-y-3 text-sm not-italic text-sun-bleached/80">
+              <p>Libreville, Gabon</p>
+              <a href="mailto:contact@terreflow.ga" className="underline underline-offset-4 hover:text-sun-bleached">
                 contact@terreflow.ga
-              </li>
-              <li className="font-body text-sm text-sun-bleached/60">
-                Libreville, Gabon
-              </li>
-            </ul>
+              </a>
+            </address>
           </div>
         </div>
-
-        <div className="mt-16 pt-8 border-t border-sun-bleached/10 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="font-body text-xs text-sun-bleached/40">
-            &copy; {new Date().getFullYear()} TerreFlow - AgriScan IA Gabon. Tous droits réservés.
-          </p>
-          <div className="flex gap-6">
-            <a href="#" className="font-body text-xs text-sun-bleached/40 hover:text-sun-bleached/70 transition-colors">
-              Mentions légales
-            </a>
-            <a href="#" className="font-body text-xs text-sun-bleached/40 hover:text-sun-bleached/70 transition-colors">
-              Politique de confidentialité
-            </a>
-          </div>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-sun-bleached/25 pt-6 text-sm sm:mt-12">
+          <p className="text-sun-bleached/80">© {new Date().getFullYear()} AgroPilot. Tous droits réservés.</p>
+          <a href="#accueil" className="inline-flex items-center gap-2 rounded-sm font-medium underline-offset-4 hover:underline">
+            Retour en haut <ArrowUp size={16} aria-hidden="true" />
+          </a>
         </div>
       </div>
     </footer>

@@ -121,6 +121,7 @@ datasets/maize-unified/
 datasets/agropilot-unified/
 datasets/phase2-review/
 datasets/ood-sources/
+datasets/ood-candidates-commons/*.jpg
 datasets/public-phase1/cassava/
 datasets/public-phase1/maize/
 node_modules/

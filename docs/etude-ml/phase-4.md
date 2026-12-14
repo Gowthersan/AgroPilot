@@ -1,6 +1,6 @@
 # Phase 4 · Évaluation publique du candidat MobileNet
 
-**Évaluation clôturée le 12 décembre 2026 sur décision du porteur du projet.** Le MVP retient l’aide à l’observation du manioc et du maïs. La promotion de MobileNet V8 est refusée sur les résultats mesurés. Le lot de régression est vérifié localement et son exécution obligatoire en CI reste un prérequis à toute promotion.
+**Évaluation clôturée le 12 décembre 2026 sur décision du porteur du projet.** Le MVP retient l’aide à l’observation du manioc et du maïs. La promotion de MobileNet V8 est refusée sur les résultats mesurés. Le contrôle du lot de régression peut être lancé sur GitHub à la demande.
 
 Cette évaluation porte sur le checkpoint `MobileNet-42.pt` de l’étude comparative, sélectionné à l’époque 5. Le gel V8 contient **3 287 feuilles dans le test et 15 images hors domaine**. Les manifestes, les empreintes de chaque image, les classes et les groupes du gel ont été vérifiés. Les partitions de développement et de test sont disjointes sur les identifiants, les groupes de fuite et les empreintes des images et de leurs sources.
 
@@ -101,7 +101,7 @@ FastAPI retourne `422 low_quality_image` pour un côté inférieur à 32 px ou u
 
 Le [manifeste de référence](../../backend/scripts/reference_candidate_v8.json) fige 54 images de validation, six par classe, sélectionnées par identifiant. Il contient des références, des empreintes et les sorties attendues du candidat. Les images et les poids restent dans les répertoires privés ignorés par Git. Le [contrôle HTTP](../../backend/scripts/reference_regression.py) vérifie les empreintes puis compare l’étiquette et la confiance en tête de réponse, avec une tolérance absolue de 0,0001. Il mesure la stabilité du parcours candidat sur un lot équilibré de validation. La performance du modèle est mesurée sur le test public figé.
 
-Le workflow API retire la fusion automatique de `agro-api` vers `main` et limite le jeton à la lecture du dépôt. L’ancien job fusionnait après un déploiement simulé et pouvait créer un commit de fusion jamais testé. Le contrôle sur les 54 images reste local. Un contrôle GitHub bloquant exige un environnement autorisé à lire le poids et les images, ainsi que l’activation du contrôle requis sur la branche cible.
+Le workflow API retire la fusion automatique de `agro-api` vers `main` et limite le jeton à la lecture du dépôt. L’ancien job fusionnait après un déploiement simulé et pouvait créer un commit de fusion jamais testé. Le [contrôle à la demande sur GitHub](phase-6.md#contrôle-à-la-demande-du-lot-de-référence) utilise le même lot de 54 images que le contrôle local.
 
 ## Commandes de reproduction
 

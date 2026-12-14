@@ -65,9 +65,11 @@ Le workflow API conserve un déclenchement explicite pour l’environnement `bac
 
 Le script n’avance le lien `current` qu’après succès de Compose. Pour réactiver une version déjà construite, appeler `bash backend/scripts/deploy-vps.sh <racine> <nom-du-dossier-de-version> <projet-compose> rollback`. Le test Docker local vérifie le comportement du script. Le proxy HTTPS, la publication d’images et l’exercice sur le VPS restent à valider sur l’infrastructure cible.
 
-## Contrôle réel avant promotion de modèle
+## Contrôle à la demande du lot de référence
 
-Le job `Real ONNX reference` utilise l’environnement GitHub `private-model-reference` et l’artefact privé `agropilot-v8-onnx-reference`. Préparer le modèle ONNX, le manifeste de release, le CSV de validation et les 54 images référencées dans `backend/scripts/reference_candidate_v8.json`, aux chemins attendus. L’artefact repose sur la partition de validation. Configurer `MODEL_REFERENCE_REPOSITORY`, `MODEL_REFERENCE_RUN_ID` et `MODEL_REFERENCE_READ_TOKEN` dans l’environnement protégé. Vérifier un premier passage réel puis rendre le statut obligatoire sur la branche de promotion. MobileNet V8 conserve son statut de candidat interne.
+Dans [GitHub Actions](https://github.com/Gowthersan/AgroPilot/actions/workflows/model-reference.yml), ouvrir **Model reference**, choisir **Run workflow**, puis sélectionner `main`. Le job `Real ONNX reference` télécharge le lot depuis une release en brouillon du dépôt privé. Le jeton temporaire de GitHub Actions a accès en écriture à `contents` pour lire le brouillon. Le modèle s’exécute ensuite dans un conteneur sans réseau. Ce workflow est un test manuel indépendant du déploiement et des fusions.
+
+Si le lot doit être remplacé, joindre à la release en brouillon une archive ZIP contenant les poids ONNX sous `models/candidates/`, puis `release.json`, `validation.csv` et les 54 images sous `datasets/agropilot-unified/v8/` aux chemins du manifeste de référence. Reporter l’identifiant et l’empreinte du fichier dans les variables du dépôt `MODEL_REFERENCE_ASSET_ID` et `MODEL_REFERENCE_ASSET_SHA256`. MobileNet V8 conserve son statut de candidat interne.
 
 ## Critères de clôture en attente sur la cible
 

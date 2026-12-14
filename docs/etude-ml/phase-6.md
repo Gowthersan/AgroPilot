@@ -32,7 +32,7 @@ docker compose @phase6 up -d --build --wait --wait-timeout 300
 docker compose @phase6 run --rm --no-deps tools npm run test:integration
 ```
 
-`/api/v1/health/live` vérifie le processus HTTP. `/api/v1/health/ready` vérifie l’accès PostgreSQL et le chargement des modèles via FastAPI. La sonde de disponibilité doit renvoyer 503 si une de ces dépendances est arrêtée. Compose utilise cette seconde sonde. La CI d’intégration emploie le modèle simulé explicitement réservé au mode `test`. Le test local utilise les modèles historiques par défaut.
+`/api/v1/health/live` vérifie le processus HTTP. `/api/v1/health/ready` vérifie l’accès PostgreSQL et le chargement des modèles via FastAPI. Compose utilise la sonde de disponibilité. La [CI d’intégration](https://github.com/Gowthersan/AgroPilot/actions/runs/49296411913) coupe PostgreSQL 16 puis l’inférence. Elle vérifie que la sonde de vie reste à `200` et que la disponibilité retourne `503`, puis attend jusqu’à 60 secondes après chaque redémarrage pour retrouver `200` sans redémarrer l’API. La CI utilise le modèle simulé réservé au mode `test`. Le test local a chargé les trois modèles historiques et vérifié l’accès à Neon en lecture seule avec Prisma.
 
 ## Données pour la future étude au Gabon
 

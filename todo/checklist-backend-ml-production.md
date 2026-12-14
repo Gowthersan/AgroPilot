@@ -90,9 +90,9 @@ L’[étude comparative V8](../docs/etude-ml/README.md) évalue six familles sur
 [Procédure de répétition locale et de reprise VPS](../docs/etude-ml/phase-6.md)
 
 - [x] Lancer sur GitHub le contrôle manuel du lot de référence réel avec les images et les poids privés. Le [premier passage](https://github.com/Gowthersan/AgroPilot/actions/runs/49294782508) valide les 54 prédictions ONNX sur `main`. Le contrôle reste à la demande et indépendant des fusions.
-- [ ] Distinguer `/health/live` et `/health/ready`. Vérifier la disponibilité des modèles et de PostgreSQL/Neon requis.
-  - Le 14 décembre, les sondes NestJS, gateway et inférence ont passé les contrôles locaux, avec les trois modèles historiques chargés dans le service d’inférence et PostgreSQL simulé côté NestJS. Les deux migrations Prisma ont également été appliquées sur PostgreSQL 16 en conteneur isolé. Les sondes sur la pile Compose complète restent à vérifier.
-  - Le workflow Compose vérifie maintenant une panne PostgreSQL puis une panne d’inférence. Il exige `live=200`, `ready=503` et le retour à `ready=200` après redémarrage. Le passage sur GitHub reste à vérifier.
+- [x] Distinguer `/health/live` et `/health/ready`. Vérifier la disponibilité des modèles et de PostgreSQL/Neon requis.
+  - La [CI Compose](https://github.com/Gowthersan/AgroPilot/actions/runs/49296411913) a coupé PostgreSQL 16 puis le service d’inférence de test. Pendant chaque panne, `live=200` et `ready=503`. Après rétablissement, `ready=200` sans redémarrage de l’API.
+  - En local, les trois modèles historiques ont été chargés. L’indisponibilité simulée de CropNet a fait basculer la sonde d’inférence à `503` sans affecter `/health/live`. Prisma a aussi exécuté `SELECT 1` avec la connexion Neon configurée.
 - [ ] Construire une image multi-étapes non-root. Évaluer Docker Compose sur VPS, reverse proxy Nginx ou Caddy, HTTPS et GHCR selon l’infrastructure retenue.
   - Images d’exécution et outillage de test séparés. Compose dispose d’une surcharge locale avec PostgreSQL et stockage S3 dédiés. La validation VPS, HTTPS et le choix du registre restent ouverts.
 - [ ] Remplacer le déploiement CI simulé. Exécuter lint, typage, tests et évaluation bloquante, avec ruff, mypy et pytest si retenus. Publier une image versionnée et déployer automatiquement en préproduction après fusion.

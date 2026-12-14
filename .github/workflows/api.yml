@@ -95,21 +95,42 @@ jobs:
             "INSERT INTO agropilot_rag.documents (source, title, body) VALUES ('smoke', 'Manioc', 'Observer plusieurs feuilles')"
           "${compose[@]}" exec -T rag python -c "import asyncio; from app.rag_server import repository; assert asyncio.run(repository.search('manioc'))[0]['source'] == 'smoke'"
           "${compose[@]}" run --rm --no-deps tools npm run test:integration
+          api_health=http://127.0.0.1:13001/api/v1/health
+          api_container=$("${compose[@]}" ps -q api)
+          api_started_at=$(docker inspect --format '{{.State.StartedAt}}' "$api_container")
           for dependency in postgres inference; do
+            echo "Stopping $dependency"
             "${compose[@]}" stop "$dependency"
-            curl --fail --silent --show-error --max-time 7 http://127.0.0.1:13001/api/v1/health/live
+            curl --fail --silent --show-error --max-time 7 "$api_health/live"
             status=$(curl --silent --show-error --max-time 7 --output /dev/null --write-out '%{http_code}' \
-              http://127.0.0.1:13001/api/v1/health/ready)
+              "$api_health/ready")
+            echo "$dependency stopped: ready=$status"
             test "$status" = 503
             "${compose[@]}" up --no-build --wait --wait-timeout 120 "$dependency"
-            curl --fail --silent --show-error --retry 5 --retry-delay 1 --max-time 7 \
-              http://127.0.0.1:13001/api/v1/health/ready
+            start=$SECONDS
+            while true; do
+              if status=$(curl --silent --show-error --max-time 7 --output /dev/null --write-out '%{http_code}' \
+                "$api_health/ready") && [[ "$status" == 200 ]]; then
+                break
+              fi
+              if (( SECONDS - start >= 60 )); then
+                echo "::error::API readiness did not recover after $dependency restarted (HTTP $status)"
+                exit 1
+              fi
+              sleep 2
+            done
+            test "$("${compose[@]}" ps -q api)" = "$api_container"
+            test "$(docker inspect --format '{{.State.StartedAt}}' "$api_container")" = "$api_started_at"
+            echo "$dependency restarted: ready=200 after $((SECONDS - start))s, API process unchanged"
           done
       - name: Test release rollback on Docker
         run: bash tests/smoke-deploy.sh
       - name: Report container status on failure
         if: failure()
-        run: docker compose -p agropilot-ci --env-file compose.local.env -f docker-compose.yml -f compose.phase6-test.yml ps -a
+        run: |
+          compose=(docker compose -p agropilot-ci --env-file compose.local.env -f docker-compose.yml -f compose.phase6-test.yml)
+          "${compose[@]}" ps -a
+          "${compose[@]}" logs --tail 80 api ml inference postgres
 
   deploy:
     name: Deploy API to the configured environment

@@ -1,34 +1,92 @@
+x-python-health: &python-health
+  interval: 10s
+  timeout: 6s
+  retries: 6
+  start_period: 45s
+
 services:
   api:
+    image: agropilot-backend-api:${BACKEND_RELEASE_TAG:-local}
     build:
       context: ./api
       dockerfile: Dockerfile
-    env_file:
-      - .env
     environment:
       API_PORT: "3001"
       ML_SERVICE_URL: http://ml:8000
+      ML_INTERNAL_TOKEN: ${ML_INTERNAL_TOKEN}
+      DATABASE_URL: ${DATABASE_URL}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_ENDPOINT_URL_S3: ${AWS_ENDPOINT_URL_S3}
+      AWS_REGION: ${AWS_REGION}
+      NEON_STORAGE_BUCKET: ${NEON_STORAGE_BUCKET:-}
+      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-[]}
     ports:
-      - "3001:3001"
+      - "${API_BIND_ADDRESS:-127.0.0.1}:${API_PORT:-3001}:3001"
     depends_on:
-      - ml
+      ml:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/v1/health/ready').then(r=>process.exit(Number(!r.ok)),()=>process.exit(1))"]
+      <<: *python-health
     restart: unless-stopped
   ml:
+    image: agropilot-backend-fastapi:${BACKEND_RELEASE_TAG:-local}
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: agropilot-ml
-    env_file:
-      - .env
+      target: gateway
     environment:
-      MODEL_BASE_DIR: /app/app/models/models-ml
-      CASSAVA_MODEL_PATH: /app/app/models/models-ml/01-cropnet-cassava
-      GENERAL_RESNET_MODEL_PATH: /app/app/models/models-ml/02-agri-plant-disease-resnet50
-      VIT_MODEL_PATH: /app/app/models/models-ml/03-crop-leaf-diseases-vit
-      HF_HUB_OFFLINE: "1"
-      TRANSFORMERS_OFFLINE: "1"
-    ports:
-      - "127.0.0.1:8000:8000"
+      ML_INTERNAL_TOKEN: ${ML_INTERNAL_TOKEN}
+      INFERENCE_SERVICE_URL: http://inference:8000
+      RAG_SERVICE_URL: http://rag:8000
+      ENABLE_MOBILENET_CANDIDATE: ${ENABLE_MOBILENET_CANDIDATE:-false}
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-10}
+    depends_on:
+      inference:
+        condition: service_healthy
+      rag:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=4)"]
+      <<: *python-health
+    restart: unless-stopped
+  inference:
+    image: agropilot-backend-inference:${BACKEND_RELEASE_TAG:-local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: ${INFERENCE_IMAGE_TARGET:-inference}
+    environment:
+      ML_INTERNAL_TOKEN: ${ML_INTERNAL_TOKEN}
+      APP_ENV: ${APP_ENV:-production}
+      ENABLE_REAL_MODELS: ${ENABLE_REAL_MODELS:-true}
+      ENABLE_MOCK_FALLBACK: ${ENABLE_MOCK_FALLBACK:-false}
+      ENABLE_MOBILENET_CANDIDATE: ${ENABLE_MOBILENET_CANDIDATE:-false}
+      MOBILENET_CANDIDATE_RUNTIME: ${MOBILENET_CANDIDATE_RUNTIME:-onnx}
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-10}
     volumes:
-      - ./app/models/models-ml:/app/app/models/models-ml:ro
+      - ${MODEL_FILES_DIR:-./models}:/app/models:ro
+      - ${LEGACY_MODEL_FILES_DIR:-./app/models/models-ml}:/app/app/models/models-ml:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=4)"]
+      <<: *python-health
+      start_period: 120s
+    restart: unless-stopped
+  rag:
+    image: agropilot-backend-rag:${BACKEND_RELEASE_TAG:-local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: rag
+    environment:
+      ML_INTERNAL_TOKEN: ${ML_INTERNAL_TOKEN}
+      RAG_DATABASE_URL: ${RAG_DATABASE_URL:-}
+      ENABLE_LLM_ADVISOR: ${ENABLE_LLM_ADVISOR:-false}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
+      GEMINI_TIMEOUT_SECONDS: ${GEMINI_TIMEOUT_SECONDS:-20}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      <<: *python-health
     restart: unless-stopped

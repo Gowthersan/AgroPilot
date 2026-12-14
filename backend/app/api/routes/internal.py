@@ -1,17 +1,27 @@
 from __future__ import annotations
 
 import secrets
-from uuid import uuid4
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, Form, Header, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from app.core.config import get_settings
 from app.core.exceptions import AppException
+from app.inference.base import ModelPrediction
 from app.models.user import User
 from app.schemas.assistant import AssistantChatRequest, AssistantChatResponse
 from app.schemas.diagnosis import DiagnosisAnalyzeResponse
+from app.services.storage_service import StorageService
+from app.utils.image_preprocessing import (
+    InvalidImageError,
+    LowQualityImageError,
+    decode_rgb_upload,
+    image_quality_metadata,
+)
 
 
 async def require_internal_token(x_internal_token: str = Header(default="")) -> None:
@@ -55,6 +65,29 @@ async def inference(
 class InternalChatRequest(BaseModel):
     user: User
     payload: AssistantChatRequest
+
+
+@router.post("/inference/candidate", response_model=ModelPrediction)
+async def candidate_inference(
+    request: Request,
+    file: UploadFile = File(...),
+    crop: str = Form(...),
+) -> ModelPrediction:
+    settings = get_settings()
+    if not settings.enable_mobilenet_candidate:
+        raise AppException("Candidate inference is disabled", 404)
+    data = await StorageService(settings).read_image_upload(file)
+    try:
+        image = await run_in_threadpool(decode_rgb_upload, data)
+        await run_in_threadpool(image_quality_metadata, image)
+    except LowQualityImageError as exc:
+        raise AppException(str(exc), 422, code="low_quality_image") from exc
+    except InvalidImageError as exc:
+        raise AppException(str(exc), 400) from exc
+    with TemporaryDirectory(prefix="agropilot-candidate-") as directory:
+        image = Path(directory) / "upload"
+        await run_in_threadpool(image.write_bytes, data)
+        return await request.app.state.model_router.predict_candidate(str(image), crop)
 
 
 @router.post("/chat", response_model=AssistantChatResponse)

@@ -35,7 +35,7 @@ class AssistantMessageResult(BaseModel):
 
 
 class AssistantAdvisorResult(BaseModel):
-    source: Literal["nvidia"]
+    source: Literal["gemini"]
     model: str
 
 

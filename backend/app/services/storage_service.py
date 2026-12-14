@@ -4,11 +4,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from fastapi import UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 
 from app.core.config import Settings
 from app.core.exceptions import AppException
 from app.core.observability import instrument_service
-from app.utils.image_preprocessing import InvalidImageError, image_quality_metadata, save_rgb_jpeg
+from app.utils.image_preprocessing import InvalidImageError, LowQualityImageError, save_rgb_jpeg
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,22 @@ class StorageService:
     async def save_diagnosis_image(
         self, file: UploadFile, user_id: str, diagnosis_id: str
     ) -> StoredImage:
+        data = await self.read_image_upload(file)
+        destination = self.upload_root / user_id / diagnosis_id / "image.jpg"
+        try:
+            metadata = await run_in_threadpool(save_rgb_jpeg, data, destination)
+        except LowQualityImageError as exc:
+            raise AppException(str(exc), 422, code="low_quality_image") from exc
+        except InvalidImageError as exc:
+            raise AppException(str(exc), status.HTTP_400_BAD_REQUEST) from exc
+        return StoredImage(
+            public_url="",
+            local_path=str(destination),
+            size_bytes=destination.stat().st_size,
+            metadata=metadata,
+        )
+
+    async def read_image_upload(self, file: UploadFile) -> bytes:
         content_type = (file.content_type or "").lower()
         if content_type and content_type not in self.allowed_content_types:
             raise AppException("Only JPEG, PNG and WEBP images are supported", status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
@@ -43,18 +60,4 @@ class StorageService:
                 status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             )
 
-        destination = self.upload_root / user_id / diagnosis_id / "image.jpg"
-        try:
-            metadata = save_rgb_jpeg(data, destination)
-        except InvalidImageError as exc:
-            raise AppException(str(exc), status.HTTP_400_BAD_REQUEST) from exc
-        metadata.update(image_quality_metadata(str(destination)))
-
-        public_url = ""
-
-        return StoredImage(
-            public_url=public_url,
-            local_path=str(destination),
-            size_bytes=destination.stat().st_size,
-            metadata=metadata,
-        )
+        return data

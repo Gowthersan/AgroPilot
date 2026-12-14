@@ -13,10 +13,24 @@ from app.services.recommendation_engine import RecommendationEngine
 
 
 class AssistantChatTests(unittest.TestCase):
+    def test_gemini_discloses_provider_and_omits_user_identity(self) -> None:
+        service = LLMAdvisorService(Settings(
+            _env_file=None, gemini_api_key="unit-test", enable_llm_advisor=True,
+        ), RecommendationEngine())
+        asyncio.run(service.load())
+        with patch.object(service, "_gemini_response", return_value="Une réponse.") as generate:
+            result = asyncio.run(service.chat(user=self.user, payload=self.payload))
+        self.assertEqual(result.advisor.source, "gemini")
+        self.assertEqual(result.advisor.model, "gemini-3.1-flash-lite")
+        self.assertNotIn(self.user.full_name, generate.call_args.args[0][0]["content"])
+        self.assertNotIn(self.user.location, generate.call_args.args[0][0]["content"])
+
     def setUp(self) -> None:
         self.settings = Settings(
+            _env_file=None,
             enable_llm_advisor=True,
-            nvidia_api_key="test-key",
+            gemini_api_key="test-key",
+            gemini_model="gemini-3.1-flash-lite",
         )
         self.service = LLMAdvisorService(self.settings, RecommendationEngine())
         asyncio.run(self.service.load())
@@ -31,7 +45,7 @@ class AssistantChatTests(unittest.TestCase):
             context={"crop_names": ["Maïs", "Tomate"]},
         )
 
-    def test_chat_returns_real_nvidia_metadata(self) -> None:
+    def test_chat_returns_real_gemini_metadata(self) -> None:
         with patch.object(
             self.service,
             "_generate_chat_sync",
@@ -41,14 +55,17 @@ class AssistantChatTests(unittest.TestCase):
                 self.service.chat(user=self.user, payload=self.payload)
             )
 
-        generate.assert_called_once_with(self.user, self.payload)
+        generate.assert_called_once_with(self.payload)
         self.assertEqual(response.message.role, "assistant")
-        self.assertEqual(response.advisor.source, "nvidia")
-        self.assertEqual(response.advisor.model, self.settings.nvidia_chat_model)
+        self.assertEqual(response.advisor.source, "gemini")
+        self.assertEqual(response.advisor.model, self.settings.gemini_model)
 
     def test_chat_rejects_unconfigured_advisor(self) -> None:
         service = LLMAdvisorService(
-            Settings(enable_llm_advisor=True, nvidia_api_key=None),
+            Settings(
+                _env_file=None, enable_llm_advisor=True,
+                gemini_api_key=None, gemini_model="gemini-3.1-flash-lite",
+            ),
             RecommendationEngine(),
         )
 
@@ -57,34 +74,28 @@ class AssistantChatTests(unittest.TestCase):
 
         self.assertEqual(raised.exception.status_code, 503)
 
-    def test_chat_payload_contains_history_and_context(self) -> None:
-        request_payload = self.service._chat_payload(self.user, self.payload)
+    def test_gemini_with_key_requires_an_explicit_model(self) -> None:
+        service = LLMAdvisorService(
+            Settings(_env_file=None, gemini_api_key="test-key", gemini_model=""),
+            RecommendationEngine(),
+        )
+        asyncio.run(service.load())
+        self.assertFalse(service.loaded)
 
-        self.assertEqual(request_payload["messages"][-1]["role"], "user")
-        self.assertIn("Maïs", request_payload["messages"][0]["content"])
-        self.assertLessEqual(request_payload["max_tokens"], 4096)
-        self.assertFalse(request_payload["chat_template_kwargs"]["thinking"])
-        self.assertFalse(request_payload["include_reasoning"])
-        self.assertFalse(request_payload["stream"])
+    def test_chat_contains_history_and_context(self) -> None:
+        messages = self.service._chat_messages(self.payload)
+        self.assertEqual(messages[-1]["role"], "user")
+        self.assertIn("Maïs", messages[0]["content"])
 
-    @patch("app.services.llm_advisor_service.time.sleep")
     @patch("app.services.llm_advisor_service.requests.post")
-    def test_chat_retries_transient_provider_failure(
-        self,
-        post: Mock,
-        sleep: Mock,
-    ) -> None:
-        failed = Mock(status_code=502)
-        succeeded = Mock(status_code=200)
-        post.side_effect = [failed, succeeded]
+    def test_chat_uses_gemini_endpoint(self, post: Mock) -> None:
+        response = post.return_value.__enter__.return_value
+        response.ok = True
+        response.is_redirect = False
+        response.json.return_value = {"choices": [{"message": {"content": "Bonjour"}}]}
+        result = asyncio.run(self.service.chat(user=self.user, payload=self.payload))
 
-        response = self.service._post_chat_with_retry({"messages": []}, stream=False)
-
-        self.assertIs(response, succeeded)
-        self.assertEqual(post.call_count, 2)
-        self.assertFalse(post.call_args.kwargs["stream"])
-        sleep.assert_called_once()
-
-
-if __name__ == "__main__":
-    unittest.main()
+        self.assertEqual(result.message.content, "Bonjour")
+        self.assertEqual(post.call_args.args[0], "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
+        self.assertEqual(post.call_args.kwargs["json"]["reasoning_effort"], "minimal")
+        self.assertFalse(post.call_args.kwargs["allow_redirects"])

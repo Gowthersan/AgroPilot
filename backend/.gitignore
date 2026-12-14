@@ -61,6 +61,7 @@ uploads/*
 # Local ML models and model caches
 app/models/models-ml/*
 !app/models/models-ml/.gitkeep
+models/served/
 model_cache/
 .cache/
 huggingface/

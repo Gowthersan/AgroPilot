@@ -1,6 +1,0 @@
-interface:
-  display_name: "Design System"
-  short_description: "Définir et appliquer une identité visuelle validée"
-  default_prompt: "Utilise $design-system pour définir ou appliquer le design validé de cette application à partir de mes références et sources de composants autorisées."
-policy:
-  allow_implicit_invocation: false

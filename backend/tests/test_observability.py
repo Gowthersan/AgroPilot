@@ -86,7 +86,7 @@ class ObservabilityTests(unittest.TestCase):
             "predictions": [{"raw_label": "Corn___Healthy", "confidence": 0.8}],
             "raw_output": {"crop_probability_mass": 0.95},
         }
-        record.advisor = {"source": "nvidia"}
+        record.advisor = {"source": "gemini"}
         record.prediction = {"status": "healthy", "confidence": 0.8}
         record.analysis = {"brief_diagnosis": "Test"}
         record.decisions = [{"priority": "low", "action": "Observer"}]
@@ -100,7 +100,7 @@ class ObservabilityTests(unittest.TestCase):
             payload["model"]["raw_output"]["crop_probability_mass"],
             0.95,
         )
-        self.assertEqual(payload["advisor"]["source"], "nvidia")
+        self.assertEqual(payload["advisor"]["source"], "gemini")
 
     async def _unused_asgi_app(self, scope, receive, send) -> None:
         raise AssertionError("The wrapped ASGI app should not be called directly")

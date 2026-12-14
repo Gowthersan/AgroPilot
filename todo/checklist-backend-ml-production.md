@@ -52,37 +52,60 @@ Avancement du 3 décembre 2026 : découpage **public de développement** disponi
 
 ## Phase 3 — Entraînement
 
-- [ ] Entraîner une baseline légère parmi EfficientNet, MobileNetV3 ou ConvNeXt-Tiny avec des augmentations réalistes.
-- [ ] Fixer les graines, configurer les essais en fichier et tracer paramètres, données, code et métriques dans MLflow ou l’outil retenu.
-- [ ] Partager et versionner le prétraitement entre entraînement, évaluation et service.
-- [ ] **Sortie** — Essai reproductible et comparaison préparée avec le modèle actuel.
+- [x] Entraîner une baseline légère parmi EfficientNet, MobileNetV3 ou ConvNeXt-Tiny avec des augmentations réalistes. Premier essai V7 sur Tesla T4 avec MobileNetV3 Small initialisé sur ImageNet, 15 249 images d’entraînement et 3 267 de validation. F1 macro moyen de 74,91 % contre 8,37 % pour la classe majoritaire.
+- [x] Fixer les graines, configurer les essais en fichier et tracer paramètres, données, code et métriques dans MLflow ou l’outil retenu. Graines 42, 73 et 101 pour les deux essais, configurations [V7](../backend/scripts/training/run-config.json) et [V8](../backend/scripts/training/run-config-v8.json), empreintes des releases et du code, métriques par classe et versions logicielles dans les archives privées. L’intégrité des deux archives locales a été vérifiée et les six poids ont été rechargés.
+- [x] Partager et versionner le prétraitement entre entraînement, évaluation et service. L’adaptateur FastAPI et l’entraînement local utilisent [`classifier.py`](../backend/scripts/training/classifier.py). Les tenseurs concordent exactement avec le notebook sur 27 images de validation et 15 originaux de manioc pour le chemin brut. Les 27 meilleurs scores globaux pointent vers les mêmes classes que Kaggle, avec un écart absolu maximal de 0,00000277 sur les probabilités du service. Le vrai checkpoint est chargé par FastAPI en mode candidat explicite et vérifié par SHA‑256.
+- [x] **Sortie** — Étude reproductible et comparaison préparée. Le [comparateur de corpus](../backend/scripts/compare_corpus.py) et les [correspondances de classes](../backend/scripts/comparison_classes.json) ont été vérifiés sur quatre cas de validation manioc avec CropNet et deux cas maïs avec ResNet et ViT. Chaque comparaison utilise le même sous-ensemble d’images. Les classes réelles sans équivalent sont dénombrées et les prédictions hors correspondance comptent comme erreurs. La mesure sur le test public figé relève de la phase 4.
+
+L’essai V8 a repris le protocole V7 sur 15 247 images d’entraînement et les mêmes 3 267 images de validation. Le F1 macro moyen atteint 76,42 %, soit +1,51 point, et la meilleure graine V8 (42) atteint 78,82 %. Les trois poids ont été téléchargés et rechargés localement depuis la [sortie Kaggle privée V8](https://www.kaggle.com/code/morelmintsa/agropilot-phase-3-v8/output?scriptVersionId=381777398). Le rappel moyen de la bactériose du manioc atteint 56,24 % en validation V8. Deux classes maïs restent réservées au pré-entraînement.
+
+L’[étude comparative V8](../docs/etude-ml/README.md) évalue six familles sur les trois mêmes graines avec son propre protocole. Les 18 F1 macro ont été recalculés et concordent avec Kaggle. Le candidat de cette étude est `MobileNet-42.pt`, époque 5, à 76,36 % de F1 macro de validation. Les deux résultats V8 sont rattachés à leurs protocoles et artefacts respectifs.
 
 ## Phase 4 — Évaluation
 
-- [ ] Mesurer rappel et F1 par classe couverte, matrice de confusion et rejet hors domaine sur le corpus public. Tester des images publiques dégradées et comparer au modèle actuel. Signaler séparément les classes sans test indépendant ; l'évaluation terrain est reportée à la V2 du produit.
-- [ ] Calibrer les scores et régler les seuils sur la validation publique, puis mesurer sur le test public figé. Faire valider par un agronome les propositions de 85 % de rappel des maladies et 95 % de rejet des non-feuilles et documenter le périmètre de ces mesures ; ne pas les présenter comme des résultats terrain.
-- [ ] Figer 50 à 100 images de référence pour les parcours de bout en bout et bloquer les régressions en CI. Examiner le job de fusion automatique vers main.
-- [ ] Tester qualité, flou, dimensions et redimensionnement, ainsi que les erreurs `low_quality_image` et `model_unavailable`.
-- [ ] Vérifier les classes, les annotations publiques utilisées et les limites des décisions proposées pour le MVP. Calibrer les seuils et confirmer les objectifs de rappel et de rejet sur ce périmètre avant promotion. La validation sur données terrain annotées est suivie en V2 du produit.
-- [ ] **Sortie** — Rapport par classe et seuils validés atteints avant promotion. Documenter tout résultat insuffisant.
+**Clôturée le 12 décembre 2026 sur décision du porteur du projet.** Le MVP retient l’aide à l’observation du manioc et du maïs. MobileNet V8 reste un candidat interne.
+
+[Rapport d’évaluation publique V8](../docs/etude-ml/phase-4.md)
+
+- [x] Mesurer rappel et F1 par classe couverte, matrice de confusion et rejet hors domaine sur le corpus public. Évaluation sur 3 287 feuilles authentifiées par empreinte et 15 non-feuilles, avec flou et compression JPEG sur les mêmes feuilles. Comparaison sur les classes communes avec CropNet (2 847 feuilles), ResNet et ViT (20 feuilles). Les classes sans test indépendant sont signalées dans le rapport.
+- [x] Calibrer les scores et régler les seuils sur la validation publique, puis mesurer sur le test public figé. La règle à seuil unique compatible avec 13/13 rejets en validation détecte au mieux 55,48 % des feuilles malades de validation. Sur le test, elle rejette 15/15 non-feuilles et détecte 1 588/2 893 feuilles malades (54,89 %). L’acceptation agronomique et l’atteinte des objectifs relèvent du critère de sortie.
+- [x] Figer et vérifier un lot de référence de 54 images de validation. Les 54 requêtes HTTP ont réussi en local avec le vrai candidat. La fusion automatique vers `main` a été retirée du workflow. Le contrôle bloquant distant est reporté au prérequis de promotion ci-dessous.
+- [x] Tester qualité, flou, dimensions et redimensionnement, ainsi que les erreurs `low_quality_image` et `model_unavailable`. Les tests couvrent les dimensions du JPEG de travail, l’entrée RGB redimensionnée du modèle, la dégradation par flou, le rejet des images trop petites ou uniformes et l’indisponibilité modèle. L’API NestJS transmet les deux codes.
+- [x] Vérifier les classes, les annotations publiques et les décisions proposées. Décision MVP documentée : observation des feuilles de manioc et de maïs, reprise de photo et suivi, sans état de santé ni maladie attribués par le modèle. La revue agronomique et la validation terrain restent en V2. L’application du périmètre dans les parcours utilisateur reste à réaliser.
+- [x] **Sortie — Évaluation terminée, promotion refusée.** Rapport par classe disponible. Le seuil expérimental détecte 54,89 % des feuilles malades contre un objectif provisoire de 85 %. La clôture acte la décision de limiter le MVP à l’aide à l’observation.
 
 ## Phase 5 — Packaging et registre
 
-- [ ] Versionner chaque modèle avec manifeste, SHA-256, classes, prétraitement, seuils, métriques, provenance des données et fiche modèle. Vérifier le hash au chargement.
-- [ ] Enregistrer pour chaque diagnostic la version, le hash, le prétraitement, les seuils et scores. Exposer la version active via `/models`.
-- [ ] Séparer les artefacts ML des modèles de données applicatifs et utiliser des chemins absolus indépendants du répertoire courant.
-- [ ] Exporter en ONNX et vérifier la parité des prédictions avant adoption du runtime CPU unique et retrait des runtimes devenus inutiles. Charger les modèles une fois au démarrage.
-- [ ] Pendant la coexistence des runtimes, vérifier `USE_TF=0` pour Hugging Face et les distributions CPU de PyTorch. Séparer les dépendances API, ML et tests.
-- [ ] **Sortie** — Artefact versionné chargé depuis son manifeste, hash vérifié et parité de conversion démontrée.
+**Clôturée le 12 décembre 2026.** [Fiches des modèles et rapport de vérification](../docs/etude-ml/phase-5.md)
+
+- [x] Versionner CropNet, ResNet, ViT et les deux formats du candidat MobileNet dans le registre. Manifeste, SHA-256, classes, prétraitement, seuils, métriques et provenance disponibles. Le chargement refuse un artefact dont l’empreinte diverge.
+- [x] Associer la version, le hash, le prétraitement, les seuils et les scores à chaque inférence réelle. Vérifier leur transmission à `model_raw_output` dans l’API NestJS et exposer la version chargée via `GET /models` protégé par le jeton interne.
+- [x] Stocker les artefacts sous `backend/models/` hors du paquet applicatif et du build Docker. Résoudre les chemins depuis la racine du backend et accepter les emplacements historiques compatibles.
+- [x] Exporter MobileNet V8 en ONNX et vérifier sa parité sur 67 images. ONNX Runtime CPU charge le candidat au démarrage sans PyTorch ni TensorFlow. Les adaptateurs historiques conservent leurs runtimes jusqu’à leur propre conversion vérifiée.
+- [x] Vérifier `USE_TF=0` pour Hugging Face et les distributions CPU de PyTorch et torchvision. Séparer les dépendances API, ML, export et tests.
+- [x] **Sortie** — MobileNet ONNX chargé depuis son manifeste, SHA-256 vérifié, parité démontrée et 54 requêtes de référence réussies dans un environnement ONNX minimal. Candidat interne soumis à la décision de non-promotion de phase 4.
 
 ## Phase 6 — Déploiement
 
+[Procédure de répétition locale et de reprise VPS](../docs/etude-ml/phase-6.md)
+
+- [ ] Avant toute promotion d’un modèle, rendre le contrôle du lot de référence réel obligatoire en CI. Donner au job un accès autorisé aux images et poids privés et vérifier le contrôle requis sur la branche cible.
+  - Le workflow `model-reference.yml` définit le contrôle réel. La configuration de l’environnement protégé, de l’artefact privé et du statut obligatoire sur la branche cible reste à vérifier sur GitHub.
 - [ ] Distinguer `/health/live` et `/health/ready`. Vérifier la disponibilité des modèles et de PostgreSQL/Neon requis.
+  - Le 14 décembre, les sondes NestJS, gateway et inférence ont passé les contrôles locaux, avec les trois modèles historiques chargés dans le service d’inférence et PostgreSQL simulé côté NestJS. Les deux migrations Prisma ont également été appliquées sur PostgreSQL 16 en conteneur isolé. Les sondes sur la pile Compose complète restent à vérifier.
+  - Le workflow Compose vérifie maintenant une panne PostgreSQL puis une panne d’inférence. Il exige `live=200`, `ready=503` et le retour à `ready=200` après redémarrage. Le passage sur GitHub reste à vérifier.
 - [ ] Construire une image multi-étapes non-root. Évaluer Docker Compose sur VPS, reverse proxy Nginx ou Caddy, HTTPS et GHCR selon l’infrastructure retenue.
+  - Images d’exécution et outillage de test séparés. Compose dispose d’une surcharge locale avec PostgreSQL et stockage S3 dédiés. La validation VPS, HTTPS et le choix du registre restent ouverts.
 - [ ] Remplacer le déploiement CI simulé. Exécuter lint, typage, tests et évaluation bloquante, avec ruff, mypy et pytest si retenus. Publier une image versionnée et déployer automatiquement en préproduction après fusion.
+  - `actionlint` passe sur les deux workflows. Le workflow API prépare le test d’intégration de la pile et la préproduction après fusion sur `main` si son environnement a été configuré et activé. Les images sont taguées par version lors du déploiement sur le VPS. Publication dans un registre et exécution distante encore ouvertes.
 - [ ] Préparer la promotion explicite en production et tester déploiement et retour arrière en une commande. Configurer sauvegardes quotidiennes PostgreSQL/Neon et tester leur restauration.
+  - [x] Sauvegarde et restauration locales sur PostgreSQL 16. Deux observations fictives, manioc et maïs, ont été restaurées. Les nombres de lignes et les empreintes concordent sur les cinq tables applicatives. La sauvegarde seule a aussi réussi.
+  - [x] Retour arrière répété avec une seule image Alpine. Une version volontairement indisponible a déclenché la reprise automatique en 19 s. Le retour manuel a pris 10 s. Le test Windows utilise un substitut de `flock` pour cette séquence sans concurrence. La vérification avec le verrou Linux reste au workflow CI.
+  - Déploiement, retour arrière sous charge et planification quotidienne Neon restent à vérifier sur la cible.
 - [ ] Intégrer contrôle qualité, filtre feuille, calibration et rejet `unknown`. Remplacer le choix du premier modèle sans erreur par une décision fondée sur la confiance calibrée et vérifier la priorité ResNet/ViT pour le maïs.
+  - Contrôle de dimensions et d’uniformité déjà actif. Le test chronométré a sélectionné CropNet pour le manioc et ResNet pour le maïs. Le filtre feuille et le routage calibré restent du travail de recherche. La phase 4 maintient MobileNet V8 en candidat interne.
 - [ ] Mesurer la capacité avant de fixer la concurrence d’inférence. Constituer des conseils locaux validés par un agronome. Limiter le LLM à une reformulation optionnelle avec cache par culture/classe, timeout proposé de 10 secondes, température au plus 0,3 et budget de sortie adapté.
+  - [x] Mesurer l’inférence locale à chaud sur les modèles réels et quatre photos de validation. La latence médiane est passée de 467 ms à une requête simultanée à 827 ms à deux. La limite serveur attend une mesure sur la cible. La revue agronomique et la reformulation sur un catalogue validé restent ouvertes.
 - [ ] **Sortie** — Préproduction automatique vérifiée, promotion explicite prête, sauvegarde restaurée et retour arrière chronométré.
 
 ## Phase 7 — Exploitation et boucle de retour
@@ -97,7 +120,7 @@ Avancement du 3 décembre 2026 : découpage **public de développement** disponi
 
 - [ ] Chaque réponse de production provient d’une inférence réelle ou d’un échec explicite.
 - [ ] Chaque diagnostic conserve la version et le SHA-256 du modèle.
-- [ ] Rappel des maladies et rejet hors domaine atteignent les seuils validés sur le test public figé pour les classes évaluables. Les classes non évaluées et l'absence de validation terrain sont explicites ; aucune performance locale n'est déduite des métriques publiques.
+- [ ] Le parcours d’observation manioc et maïs applique le périmètre décidé en phase 4. Les sorties diagnostiques et les recommandations d’intervention du modèle restent internes. Toute activation d’un diagnostic automatique exige des seuils validés sur une évaluation indépendante.
 - [ ] Déploiement et retour arrière sont reproductibles et testés.
 - [ ] Photos privées, clé JWT sûre et limitation de débit sont vérifiés.
 - [ ] Tableau de bord avec taux d’inconnu et latence p95 disponible.

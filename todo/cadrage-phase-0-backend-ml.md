@@ -32,7 +32,7 @@ Le 2 décembre 2026, le porteur du projet a accepté ce cadrage provisoire et au
 
 ## Essai technique sur dix photos de terrain publiques
 
-Les dix photos sont les premiers panneaux des cinq colonnes manioc et des cinq colonnes maïs de la figure 4 de Mensah et al. (2023), recadrés sans les légendes. Le service FastAPI a reçu chaque photo avec sa culture déclarée et a désactivé l’appel NVIDIA pendant l’essai. Chaque réponse est issue d’un modèle réel. L’échantillon provient du Ghana et sert à vérifier le parcours technique. La qualité sur le terrain gabonais et les métriques par classe restent à mesurer. [Figure 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC10285554/figure/fig0004/) · [Données CCMT, CC BY 4.0](https://data.mendeley.com/datasets/bwh3zbpkpv/1).
+Les dix photos sont les premiers panneaux des cinq colonnes manioc et des cinq colonnes maïs de la figure 4 de Mensah et al. (2023), recadrés sans les légendes. Le service FastAPI a reçu chaque photo avec sa culture déclarée et a désactivé l’appel au service LLM pendant l’essai. Chaque réponse est issue d’un modèle réel. L’échantillon provient du Ghana et sert à vérifier le parcours technique. La qualité sur le terrain gabonais et les métriques par classe restent à mesurer. [Figure 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC10285554/figure/fig0004/) · [Données CCMT, CC BY 4.0](https://data.mendeley.com/datasets/bwh3zbpkpv/1).
 
 | Légende de la source | Modèle | Première classe dans la culture déclarée | Confiance | Statut |
 | --- | --- | --- | ---: | --- |

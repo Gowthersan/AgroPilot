@@ -1,0 +1,600 @@
+{
+  "schema": 1,
+  "split": "validation",
+  "samples": [
+    {
+      "id": "010639e25aa6b5dc794801543eb9e5345d3516b5f0eabf187a41075bee4ac0a5",
+      "image": "images/cassava/010639e25aa6b5dc794801543eb9e5345d3516b5f0eabf187a41075bee4ac0a5.jpg",
+      "image_sha256": "a44284c521f7684ae5832a3c8584c1c89528c49cd18096ed16e04b304507bb65",
+      "class_key": "cassava:bacterial_blight",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:bacterial_blight",
+        "confidence": 0.495391
+      }
+    },
+    {
+      "id": "0303ed668d7961ecdf186d5c6bfe0962e29d7803061a07dcf15c7833594446e2",
+      "image": "images/cassava/0303ed668d7961ecdf186d5c6bfe0962e29d7803061a07dcf15c7833594446e2.jpg",
+      "image_sha256": "91764b3435a2e2d9dbb64aa9cd5efefa9a58005ebe8aa4caca6bc0bcc2e18de4",
+      "class_key": "cassava:bacterial_blight",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:healthy",
+        "confidence": 0.709209
+      }
+    },
+    {
+      "id": "040058a3de34310aadac26e4807b67061595a883efd413bd2d0b6bb40a8b94b9",
+      "image": "images/cassava/040058a3de34310aadac26e4807b67061595a883efd413bd2d0b6bb40a8b94b9.jpg",
+      "image_sha256": "507370a81d69821091758d884a644da76988b1f082e90c45ffe90bfc8d0a4ff5",
+      "class_key": "cassava:bacterial_blight",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:brown_streak_disease",
+        "confidence": 0.330772
+      }
+    },
+    {
+      "id": "0731517f5639fdab1e056cd33d5641369427169241c3fb0b101305487f9c8ce2",
+      "image": "images/cassava/0731517f5639fdab1e056cd33d5641369427169241c3fb0b101305487f9c8ce2.jpg",
+      "image_sha256": "6c43a3333fb13f85761845e8a0abe08925a7d49414881bff901600e874a9c007",
+      "class_key": "cassava:bacterial_blight",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:bacterial_blight",
+        "confidence": 0.992694
+      }
+    },
+    {
+      "id": "0876ec1fbe2711426ca269e7374aa436b909fd4c33635ba5b6ff28beac2ecd8b",
+      "image": "images/cassava/0876ec1fbe2711426ca269e7374aa436b909fd4c33635ba5b6ff28beac2ecd8b.jpg",
+      "image_sha256": "4cbd2b3ecfc6a75158c70e3271508393726e3ee6c370d7410c204b5da2706ae9",
+      "class_key": "cassava:bacterial_blight",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:healthy",
+        "confidence": 0.932382
+      }
+    },
+    {
+      "id": "08cc705c0f6de0c7d7d46e47e16a73e2a751f53e4073e267f09b6206d5fd180c",
+      "image": "images/cassava/08cc705c0f6de0c7d7d46e47e16a73e2a751f53e4073e267f09b6206d5fd180c.jpg",
+      "image_sha256": "78bc88eb982c0bad63f45dae5f2077ce7ac7f23829c036d11add4325cbc4ac2f",
+      "class_key": "cassava:bacterial_blight",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:bacterial_blight",
+        "confidence": 0.577283
+      }
+    },
+    {
+      "id": "00b48b1c74f924acf56dd6f2598adf60429ed3e88d265ae632a4b2cee621b546",
+      "image": "images/cassava/00b48b1c74f924acf56dd6f2598adf60429ed3e88d265ae632a4b2cee621b546.jpg",
+      "image_sha256": "cc9043182b532c763e4b0d28b4387bd1204e22ab8f3dda39a03157f340783a68",
+      "class_key": "cassava:brown_streak_disease",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:brown_streak_disease",
+        "confidence": 0.958943
+      }
+    },
+    {
+      "id": "0158ba325fd268484aa87e238131f3c24e9188132eb934bbb3cd25651ffb9780",
+      "image": "images/cassava/0158ba325fd268484aa87e238131f3c24e9188132eb934bbb3cd25651ffb9780.jpg",
+      "image_sha256": "be5d8ec8395d2295c4c417305213dd7d9fad53372b36f3df989bf388012cf45d",
+      "class_key": "cassava:brown_streak_disease",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:mosaic_disease",
+        "confidence": 0.649969
+      }
+    },
+    {
+      "id": "018086c5ded402788181c64d1c7a42f84fd0a2bb7a69dd774216720f085f7641",
+      "image": "images/cassava/018086c5ded402788181c64d1c7a42f84fd0a2bb7a69dd774216720f085f7641.jpg",
+      "image_sha256": "c6f70717634523dc94eaada290a35c83b792ef049223622c7fa5bccb1cc15992",
+      "class_key": "cassava:brown_streak_disease",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:brown_streak_disease",
+        "confidence": 0.976391
+      }
+    },
+    {
+      "id": "028385556ecedfea87587b2349695f83de6619afb5a6f846eacb9fbb0916ccb8",
+      "image": "images/cassava/028385556ecedfea87587b2349695f83de6619afb5a6f846eacb9fbb0916ccb8.jpg",
+      "image_sha256": "c22bb3bd5857db31137f57ee8f1378ac89a3bc6406815480ea9bc0615ef71b53",
+      "class_key": "cassava:brown_streak_disease",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:brown_streak_disease",
+        "confidence": 0.703663
+      }
+    },
+    {
+      "id": "036e9ef41b16052d51d3b3b267d0ca099a6d8df9a6b9371ab8bb4aa1f1770d5e",
+      "image": "images/cassava/036e9ef41b16052d51d3b3b267d0ca099a6d8df9a6b9371ab8bb4aa1f1770d5e.jpg",
+      "image_sha256": "8ac6d947c3d18f8af1f541753b4cd50a1706eeb29186a906bca808e291c480e9",
+      "class_key": "cassava:brown_streak_disease",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:brown_streak_disease",
+        "confidence": 0.974109
+      }
+    },
+    {
+      "id": "037dcf363e2ce74d5a58c7c8b61826f17c9de72c29087e3350f63ca5512e4c4d",
+      "image": "images/cassava/037dcf363e2ce74d5a58c7c8b61826f17c9de72c29087e3350f63ca5512e4c4d.jpg",
+      "image_sha256": "4227d73205e052755d53b3080e317943be367c37d5224bec15c193c6423d0d0f",
+      "class_key": "cassava:brown_streak_disease",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:healthy",
+        "confidence": 0.57436
+      }
+    },
+    {
+      "id": "01e7f6eb107ce6eb01d74d85578fa7b4a331b3a8c607c091485a9d811c16191d",
+      "image": "images/cassava/01e7f6eb107ce6eb01d74d85578fa7b4a331b3a8c607c091485a9d811c16191d.jpg",
+      "image_sha256": "bc3b585bad381e2eb16ac3c214637faa151e12dd3dfe7bec8e3d1d3bd993de9f",
+      "class_key": "cassava:green_mottle",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:mosaic_disease",
+        "confidence": 0.50199
+      }
+    },
+    {
+      "id": "026a6ad7766c54f147d8d940995c63003f2d81a633e84259c84922a0564d312f",
+      "image": "images/cassava/026a6ad7766c54f147d8d940995c63003f2d81a633e84259c84922a0564d312f.jpg",
+      "image_sha256": "4affdfac5b76e71b16c09d0ca7857b754167515b48a4ba88b85c3ce98b283ca3",
+      "class_key": "cassava:green_mottle",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:bacterial_blight",
+        "confidence": 0.38961
+      }
+    },
+    {
+      "id": "0393662873309c664f6289a9e7653b1a6c8e35e3b155175dc1cd1e308c46b48b",
+      "image": "images/cassava/0393662873309c664f6289a9e7653b1a6c8e35e3b155175dc1cd1e308c46b48b.jpg",
+      "image_sha256": "ec719de66e3a0e8e0cc0ada37dfd778f8366ab6668dc207f0bcb9b7f5f033cd7",
+      "class_key": "cassava:green_mottle",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:mosaic_disease",
+        "confidence": 0.787475
+      }
+    },
+    {
+      "id": "0461097010aa6604d11d77e79b0e40c66d20313b1f6ddbb79c827822ac28434b",
+      "image": "images/cassava/0461097010aa6604d11d77e79b0e40c66d20313b1f6ddbb79c827822ac28434b.jpg",
+      "image_sha256": "edf08f9cc1de90d4ffad1ea475e5fb20c3bd5c69b0803e3fb56d4da5cc70cf9b",
+      "class_key": "cassava:green_mottle",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:green_mottle",
+        "confidence": 0.989953
+      }
+    },
+    {
+      "id": "05e123ca228d87ded38ea969e5f74940393fd4c882e2ec3a024afc7881d8071d",
+      "image": "images/cassava/05e123ca228d87ded38ea969e5f74940393fd4c882e2ec3a024afc7881d8071d.jpg",
+      "image_sha256": "02ce6fee10211b1e65171ff623e8dc729643884a1fe71d527beaf3af1c728e0f",
+      "class_key": "cassava:green_mottle",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:brown_streak_disease",
+        "confidence": 0.996066
+      }
+    },
+    {
+      "id": "088dcedc6d66caa950843ea2efebfc4c2eefd83f9691d54271916e88fc7bb2be",
+      "image": "images/cassava/088dcedc6d66caa950843ea2efebfc4c2eefd83f9691d54271916e88fc7bb2be.jpg",
+      "image_sha256": "3d784058865df653a77094938f9fbc53c4615cdff4ae2d7c0b74dbac0ee075a4",
+      "class_key": "cassava:green_mottle",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:green_mottle",
+        "confidence": 0.457329
+      }
+    },
+    {
+      "id": "01968b83aa299e50f77b038048311334c5a9400fb5c1a1550b358ddcd1c1c201",
+      "image": "images/cassava/01968b83aa299e50f77b038048311334c5a9400fb5c1a1550b358ddcd1c1c201.jpg",
+      "image_sha256": "5cd50bb3bd7c8d9720e5b39f31d356a5a95a3d1d77aac76e701a338c2785abc4",
+      "class_key": "cassava:healthy",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:healthy",
+        "confidence": 0.981784
+      }
+    },
+    {
+      "id": "01d8ff29f6f18ea749d429b0c66542af3d9be057190a3d4b75a312c34a483e1d",
+      "image": "images/cassava/01d8ff29f6f18ea749d429b0c66542af3d9be057190a3d4b75a312c34a483e1d.jpg",
+      "image_sha256": "500be88c509aac2b04ea604b868f1d8e823728d858348db5d72a0168acf302b6",
+      "class_key": "cassava:healthy",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:healthy",
+        "confidence": 0.978642
+      }
+    },
+    {
+      "id": "029d334a1ab5f73db35150f79b3781bb4233baabf13b3e9b3139a54f3285d6fc",
+      "image": "images/cassava/029d334a1ab5f73db35150f79b3781bb4233baabf13b3e9b3139a54f3285d6fc.jpg",
+      "image_sha256": "a7cb03d8cc006639a6929fad873ea03c7cd5feca1fa456d63f53760e1fa01d6f",
+      "class_key": "cassava:healthy",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:healthy",
+        "confidence": 0.918843
+      }
+    },
+    {
+      "id": "03049fa1d9d04e5410a812daf1a346c8f4a2fa67e217324789f081a7b00e8212",
+      "image": "images/cassava/03049fa1d9d04e5410a812daf1a346c8f4a2fa67e217324789f081a7b00e8212.jpg",
+      "image_sha256": "6ef25460f168831a86167d7b0a5feef7c16fd16efc91604e391b873561aa3931",
+      "class_key": "cassava:healthy",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:healthy",
+        "confidence": 0.42891
+      }
+    },
+    {
+      "id": "06111cd5140975395ebc081e1805c2e3fc445f95434fb01aaca8db03be3ca30f",
+      "image": "images/cassava/06111cd5140975395ebc081e1805c2e3fc445f95434fb01aaca8db03be3ca30f.jpg",
+      "image_sha256": "867a137324278a25c9e3c0f6432c48138f958ba8f84ec599396e2b7d90ea02d8",
+      "class_key": "cassava:healthy",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:healthy",
+        "confidence": 0.822484
+      }
+    },
+    {
+      "id": "066b0e07f620af0c123ca455cb3db28074d20a66e24a6a8ced5e0a775d45489d",
+      "image": "images/cassava/066b0e07f620af0c123ca455cb3db28074d20a66e24a6a8ced5e0a775d45489d.jpg",
+      "image_sha256": "7c6e793c5ae6eed8aa1e5dda9d8b5545cad499b3b84b4285e6eaccb2bd5b9ea4",
+      "class_key": "cassava:healthy",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:healthy",
+        "confidence": 0.76819
+      }
+    },
+    {
+      "id": "00196ae0b9a8d3326b72313f2c77751301b286089f5a47c79dae42a87e68fe08",
+      "image": "images/cassava/00196ae0b9a8d3326b72313f2c77751301b286089f5a47c79dae42a87e68fe08.jpg",
+      "image_sha256": "386cd0bc98bbc5aae55208b275d1feece762145b39a8b919688eca4bda05f9e8",
+      "class_key": "cassava:mosaic_disease",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:mosaic_disease",
+        "confidence": 0.951164
+      }
+    },
+    {
+      "id": "005ddbf11777322edc3d38b9bb08e91a98c7138ac64053f7c17e99440ac02435",
+      "image": "images/cassava/005ddbf11777322edc3d38b9bb08e91a98c7138ac64053f7c17e99440ac02435.jpg",
+      "image_sha256": "65e4a77174f359c5b5913d3c9e4711f98e80a863faae2a19d032471faa5cb9d9",
+      "class_key": "cassava:mosaic_disease",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:mosaic_disease",
+        "confidence": 0.937043
+      }
+    },
+    {
+      "id": "00b58a3269b99c4ac5f4ab3826a14c93ab5f9cf806e20b9f8233d87c3ad182ca",
+      "image": "images/cassava/00b58a3269b99c4ac5f4ab3826a14c93ab5f9cf806e20b9f8233d87c3ad182ca.jpg",
+      "image_sha256": "0cc2b7959e2559b1c055284bbb4bcfd668dd940cfa31b93101c23ccb33d6b735",
+      "class_key": "cassava:mosaic_disease",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:mosaic_disease",
+        "confidence": 0.9846
+      }
+    },
+    {
+      "id": "00e4088ec06a8fbff6e7d72d1d9c05c76fd38425085fc537e02b76ccf34989a4",
+      "image": "images/cassava/00e4088ec06a8fbff6e7d72d1d9c05c76fd38425085fc537e02b76ccf34989a4.jpg",
+      "image_sha256": "b6c46c6579167e4e7733b8208dc6f99adc39bad699fb185fa33eb01cdd101e7a",
+      "class_key": "cassava:mosaic_disease",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:mosaic_disease",
+        "confidence": 0.866017
+      }
+    },
+    {
+      "id": "0105fe0aeaf94d3901b66b40d1e56382e43a085396eea83f71b374a53eee9ec2",
+      "image": "images/cassava/0105fe0aeaf94d3901b66b40d1e56382e43a085396eea83f71b374a53eee9ec2.jpg",
+      "image_sha256": "a095e31e8e56bd4d44f5df3a62e95bddd19049afdbff55d29b0400f5480c7276",
+      "class_key": "cassava:mosaic_disease",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:mosaic_disease",
+        "confidence": 0.99861
+      }
+    },
+    {
+      "id": "013bac206d7e0888920b7d4b7e607c56e3c28ee1e7af243e7e0ef166f27296f8",
+      "image": "images/cassava/013bac206d7e0888920b7d4b7e607c56e3c28ee1e7af243e7e0ef166f27296f8.jpg",
+      "image_sha256": "f28cd7d5486b0b7875b3aed518d10596adedc393f796e7dbbdc4ee8ae397bc7e",
+      "class_key": "cassava:mosaic_disease",
+      "crop": "cassava",
+      "expected": {
+        "label": "cassava:green_mottle",
+        "confidence": 0.698843
+      }
+    },
+    {
+      "id": "05a23c773d7fb929cc71943d3becf6a5c9f0d051d442d5dee24e7159108a5145",
+      "image": "images/maize/05a23c773d7fb929cc71943d3becf6a5c9f0d051d442d5dee24e7159108a5145.jpg",
+      "image_sha256": "45b92d541c553dee1324f83772f77bd287e5e9b7c3bea1459cea3454d3e648ff",
+      "class_key": "maize:gray_leaf_spot",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:gray_leaf_spot",
+        "confidence": 0.844652
+      }
+    },
+    {
+      "id": "05cf09ffbcb4d8463c4da9ad67f941ff854d324dda237b0440ef05033fa5bfe5",
+      "image": "images/maize/05cf09ffbcb4d8463c4da9ad67f941ff854d324dda237b0440ef05033fa5bfe5.jpg",
+      "image_sha256": "70e6b5f0fe16100b6fffd0f3faff19eedcf187302194971627968d0647b864fa",
+      "class_key": "maize:gray_leaf_spot",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:rust_unspecified",
+        "confidence": 0.834626
+      }
+    },
+    {
+      "id": "1c8f61bdfbc3231fbf03723a35cca538cc516e996d01fa270b65dad4b07e5df6",
+      "image": "images/maize/1c8f61bdfbc3231fbf03723a35cca538cc516e996d01fa270b65dad4b07e5df6.jpg",
+      "image_sha256": "648e4fc5916ac87b3360d4a870fc33e9b23172a0b9df38d36b58ba08889ef75a",
+      "class_key": "maize:gray_leaf_spot",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:gray_leaf_spot",
+        "confidence": 0.88856
+      }
+    },
+    {
+      "id": "239551a9b69fd4e44e24befebd4d7214425046f070c159b3ebb876162be93cfa",
+      "image": "images/maize/239551a9b69fd4e44e24befebd4d7214425046f070c159b3ebb876162be93cfa.jpg",
+      "image_sha256": "ad351bb0a2b3c6530c21692e15d60c10b6c790a54727454ec2000b4d09c5f6b3",
+      "class_key": "maize:gray_leaf_spot",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:gray_leaf_spot",
+        "confidence": 0.921395
+      }
+    },
+    {
+      "id": "2a4dfe4a8b82d1b4f8ac576e2dd45962b81d5576668c5f93fdd983394eb26481",
+      "image": "images/maize/2a4dfe4a8b82d1b4f8ac576e2dd45962b81d5576668c5f93fdd983394eb26481.jpg",
+      "image_sha256": "3454f41b119577d1bdbf032121c21d6bd99167ed36fe536c38c12e16a3637bfe",
+      "class_key": "maize:gray_leaf_spot",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:gray_leaf_spot",
+        "confidence": 0.744301
+      }
+    },
+    {
+      "id": "66df71cd3d58b29700fcc1ce76b3a9503f695d343555851ca7526d3a1a61cfed",
+      "image": "images/maize/66df71cd3d58b29700fcc1ce76b3a9503f695d343555851ca7526d3a1a61cfed.jpg",
+      "image_sha256": "139a02d97fea342f4eb022559141bad33fe4df828fb41caf0335a1f216e02685",
+      "class_key": "maize:gray_leaf_spot",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:gray_leaf_spot",
+        "confidence": 0.956811
+      }
+    },
+    {
+      "id": "270678150d33bcddfd06f0b077d008c5430325904291da9aa44b1299c2166667",
+      "image": "images/maize/270678150d33bcddfd06f0b077d008c5430325904291da9aa44b1299c2166667.jpg",
+      "image_sha256": "95203b6a496209cd023bc692a73420e7ed103a620e6652db72205e21da4224f0",
+      "class_key": "maize:healthy",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:healthy",
+        "confidence": 0.99452
+      }
+    },
+    {
+      "id": "68df318f42b108156ac2b97a10292959fc89cb98b6a66678447c1bcec150716f",
+      "image": "images/maize/68df318f42b108156ac2b97a10292959fc89cb98b6a66678447c1bcec150716f.jpg",
+      "image_sha256": "365883f8ca0f628870486a5959d5939fbaa65f760dbb39f9a2314c291a89f4ca",
+      "class_key": "maize:healthy",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:healthy",
+        "confidence": 0.999179
+      }
+    },
+    {
+      "id": "6b143d065b5a6e6bc787eb552c5415be1c97d53d5d3081adb7550100e84f94c1",
+      "image": "images/maize/6b143d065b5a6e6bc787eb552c5415be1c97d53d5d3081adb7550100e84f94c1.jpg",
+      "image_sha256": "7f608560331794fd491fe2e4cc65bc13b56c4916d8f6c0d707e4a6947a77de5f",
+      "class_key": "maize:healthy",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:healthy",
+        "confidence": 0.994379
+      }
+    },
+    {
+      "id": "73d3a409e6fcf009420d6a29354f55e34f330e93e599315776400ed8a88dbdec",
+      "image": "images/maize/73d3a409e6fcf009420d6a29354f55e34f330e93e599315776400ed8a88dbdec.jpg",
+      "image_sha256": "30c737f6779033108ade444a049f0c897d9b722df015b9674bc94cc52dd14212",
+      "class_key": "maize:healthy",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:healthy",
+        "confidence": 0.99882
+      }
+    },
+    {
+      "id": "861b532fcc50c8dd675e28b5764cf5127196051917bfe3837882f50f3c5779bf",
+      "image": "images/maize/861b532fcc50c8dd675e28b5764cf5127196051917bfe3837882f50f3c5779bf.jpg",
+      "image_sha256": "a451eabf10d93a376df8121abfd9d84327f930a4d03fa2c3c3204a98a7d42fe6",
+      "class_key": "maize:healthy",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:healthy",
+        "confidence": 0.998218
+      }
+    },
+    {
+      "id": "98db7c95eb8e8b58e175750d252820fb238c784221d3c243249ac36cdc6ed5fc",
+      "image": "images/maize/98db7c95eb8e8b58e175750d252820fb238c784221d3c243249ac36cdc6ed5fc.jpg",
+      "image_sha256": "fb93c8681cd36c8dae490d367e25c92b95306eb022fea6ed58da316069afc9b9",
+      "class_key": "maize:healthy",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:healthy",
+        "confidence": 0.997059
+      }
+    },
+    {
+      "id": "094d6ed1648d913d7ab76425a79d713a0a73103d5a8a0e5b61742e5ff84dc049",
+      "image": "images/maize/094d6ed1648d913d7ab76425a79d713a0a73103d5a8a0e5b61742e5ff84dc049.jpg",
+      "image_sha256": "0d9e60f32f71395964f481c11e73721c1284729414ff37afdf10816fd55e870c",
+      "class_key": "maize:leaf_blight_unspecified",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:rust_unspecified",
+        "confidence": 0.775708
+      }
+    },
+    {
+      "id": "0de1f79b83091e60bc20565bf51ecad420703e95525535a9ea3ff9c9d2b9c433",
+      "image": "images/maize/0de1f79b83091e60bc20565bf51ecad420703e95525535a9ea3ff9c9d2b9c433.jpg",
+      "image_sha256": "3cedb8827f7c6567639c2c8a34f7c0e53c8a385a9da8bd722ba29a55d2a390ac",
+      "class_key": "maize:leaf_blight_unspecified",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:leaf_blight_unspecified",
+        "confidence": 0.556257
+      }
+    },
+    {
+      "id": "0df97a74d026438c54516f0a8f01bd202a06fb0c518ed1300d3db3d4ccc9f7e1",
+      "image": "images/maize/0df97a74d026438c54516f0a8f01bd202a06fb0c518ed1300d3db3d4ccc9f7e1.jpg",
+      "image_sha256": "ddd17e9e821ddaa1ef9e6161ab4b7d846b79c2ea4fa544c4e67cd2c666857293",
+      "class_key": "maize:leaf_blight_unspecified",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:leaf_blight_unspecified",
+        "confidence": 0.825229
+      }
+    },
+    {
+      "id": "0e429d72f313f0ff0581370951f50ef6c98ea57f8524919e6ba70b06f54a955f",
+      "image": "images/maize/0e429d72f313f0ff0581370951f50ef6c98ea57f8524919e6ba70b06f54a955f.jpg",
+      "image_sha256": "b63e208834e6ca2bda57aa72db29897234c5098adb55bb1f01a3f5e5c16eae42",
+      "class_key": "maize:leaf_blight_unspecified",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:leaf_blight_unspecified",
+        "confidence": 0.602184
+      }
+    },
+    {
+      "id": "19a97200e7f784423ca43b4970b4c3cb1b1f228bffde5831d4af745303e8d159",
+      "image": "images/maize/19a97200e7f784423ca43b4970b4c3cb1b1f228bffde5831d4af745303e8d159.jpg",
+      "image_sha256": "e018e9acc90d94743ff96c726c14503a6edfdaa86e9be1ac27e5b7fc0a813000",
+      "class_key": "maize:leaf_blight_unspecified",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:leaf_blight_unspecified",
+        "confidence": 0.840852
+      }
+    },
+    {
+      "id": "1a3c41afa40eaeaa4d4dbc0a7d6fac20fdf9f749c24464b6869eac085147d9dd",
+      "image": "images/maize/1a3c41afa40eaeaa4d4dbc0a7d6fac20fdf9f749c24464b6869eac085147d9dd.jpg",
+      "image_sha256": "10b38b955429e3d2eff24150f92554ad30a1342f6ddc0d6382c5492dd8442aae",
+      "class_key": "maize:leaf_blight_unspecified",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:leaf_blight_unspecified",
+        "confidence": 0.583707
+      }
+    },
+    {
+      "id": "00f73667ed89ea014a542e5c0a0bc2bdb64692b000846f78e488135773421ad9",
+      "image": "images/maize/00f73667ed89ea014a542e5c0a0bc2bdb64692b000846f78e488135773421ad9.jpg",
+      "image_sha256": "0e3419373616b380280b9d902eb0828154830c34d873f86a3acbdfd3c483f7b5",
+      "class_key": "maize:rust_unspecified",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:rust_unspecified",
+        "confidence": 0.997873
+      }
+    },
+    {
+      "id": "08a5fc1ddf58ed3097f3a7c6a195d2cce380b991ac2caba78d3bfe7e3a815ac9",
+      "image": "images/maize/08a5fc1ddf58ed3097f3a7c6a195d2cce380b991ac2caba78d3bfe7e3a815ac9.jpg",
+      "image_sha256": "9a3344ebf7758271394d9d022506de3ef09f6f339ce9c57d3521855afa166f96",
+      "class_key": "maize:rust_unspecified",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:rust_unspecified",
+        "confidence": 0.962507
+      }
+    },
+    {
+      "id": "108951a1194eeef05a61b49362b4b71a6d28a07577b65ff77a39e31313fba6a9",
+      "image": "images/maize/108951a1194eeef05a61b49362b4b71a6d28a07577b65ff77a39e31313fba6a9.jpg",
+      "image_sha256": "35826c1dd5e47188ae76802b1fb9443decf6fd309d369a8b8679e03faaa96843",
+      "class_key": "maize:rust_unspecified",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:rust_unspecified",
+        "confidence": 0.980763
+      }
+    },
+    {
+      "id": "1a29014422456e2c3cabefc808ceca0aa63c5e1e045b5ea50aa0d9eeca6688df",
+      "image": "images/maize/1a29014422456e2c3cabefc808ceca0aa63c5e1e045b5ea50aa0d9eeca6688df.jpg",
+      "image_sha256": "0979c165d40dcf21f9e7e6242054349f886d2df7e64e9a382dd08e4524686cb4",
+      "class_key": "maize:rust_unspecified",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:rust_unspecified",
+        "confidence": 0.976796
+      }
+    },
+    {
+      "id": "6a54f7234e59f45a0379c1dc0cc34f73be179e852239905f765d71d44cd69272",
+      "image": "images/maize/6a54f7234e59f45a0379c1dc0cc34f73be179e852239905f765d71d44cd69272.jpg",
+      "image_sha256": "63a4a45860956458e228c2dd32252b4eddb02d27cc6d602f7dc5201a9982d787",
+      "class_key": "maize:rust_unspecified",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:leaf_blight_unspecified",
+        "confidence": 0.928761
+      }
+    },
+    {
+      "id": "6e1fbe11798887a8fed0c29480c051daf25923910838d4a14e93a9a29bc0fb0b",
+      "image": "images/maize/6e1fbe11798887a8fed0c29480c051daf25923910838d4a14e93a9a29bc0fb0b.jpg",
+      "image_sha256": "1dfc1b17b7173aed62c8ff5c3e97996110b08a5935396df74c91679ab0275f31",
+      "class_key": "maize:rust_unspecified",
+      "crop": "maize",
+      "expected": {
+        "label": "maize:rust_unspecified",
+        "confidence": 0.995063
+      }
+    }
+  ]
+}

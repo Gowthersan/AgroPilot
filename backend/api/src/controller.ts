@@ -193,17 +193,27 @@ export class ApiController {
     );
   }
   @Get("health") async health() {
+    const ml = await this.checkDependencies();
+    return { status: "ok", database: true, models: ml.models ?? {} };
+  }
+
+  @Get("health/live") live() {
+    return { status: "ok" };
+  }
+
+  @Get("health/ready") async ready() {
+    await this.checkDependencies("/health/ready");
+    return { status: "ready" };
+  }
+
+  private async checkDependencies(path?: "/health/ready") {
     const [database, ml] = await Promise.all([
       this.db.$queryRaw`SELECT 1`.then(() => true, () => false),
-      this.ml.health(),
+      this.ml.health(path),
     ]);
     if (!database || ml === undefined) {
       throw new ServiceUnavailableException("Database or ML service unavailable");
     }
-    return {
-      status: database && ml !== undefined ? "ok" : "degraded",
-      database,
-      models: ml?.models ?? {},
-    };
+    return ml;
   }
 }

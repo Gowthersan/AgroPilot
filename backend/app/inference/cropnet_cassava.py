@@ -90,5 +90,11 @@ class CropNetCassavaModel(BaseInferenceModel):
             supported_crop=self.supports_crop(metadata.get("normalized_crop")),
             predictions=predictions,
             confidence=predictions[0].confidence if predictions else 0.0,
-            raw_output={"top_k": [item.model_dump() for item in predictions]},
+            raw_output={
+                "top_k": [item.model_dump() for item in predictions],
+                "all_probabilities": [
+                    {"class_index": index, "raw_label": label, "confidence": float(score)}
+                    for index, (label, score) in enumerate(zip(self.labels, scores, strict=True))
+                ],
+            },
         )

@@ -1,0 +1,87 @@
+name: Model reference
+
+on:
+  pull_request:
+    branches:
+      - main
+      - agro-api
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-reference-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  real-reference:
+    name: Real ONNX reference
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: private-model-reference
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Verify the private artifact source
+        env:
+          GH_TOKEN: ${{ secrets.MODEL_REFERENCE_READ_TOKEN }}
+          SOURCE_REPOSITORY: ${{ vars.MODEL_REFERENCE_REPOSITORY }}
+          SOURCE_RUN: ${{ vars.MODEL_REFERENCE_RUN_ID }}
+        run: |
+          if [[ -z "$GH_TOKEN" || ! "$SOURCE_REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ || ! "$SOURCE_RUN" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Configure the private model reference environment before running this check."
+            exit 1
+          fi
+          if [[ "$(gh api "repos/$SOURCE_REPOSITORY" --jq '.private')" != "true" ]]; then
+            echo "::error::The reference artifact must come from a private repository."
+            exit 1
+          fi
+
+      - name: Build the CPU reference image
+        run: |
+          docker build --tag agropilot-onnx-reference --file - backend <<'DOCKERFILE'
+          FROM python:3.11-slim
+          WORKDIR /app
+          ENV PYTHONDONTWRITEBYTECODE=1
+          COPY requirements.txt requirements-test.txt ./
+          RUN pip install --no-cache-dir -r requirements.txt -r requirements-test.txt onnxruntime==1.24.4
+          USER nobody
+          DOCKERFILE
+
+      - name: Download the approved reference bundle
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: agropilot-v8-onnx-reference
+          repository: ${{ vars.MODEL_REFERENCE_REPOSITORY }}
+          run-id: ${{ vars.MODEL_REFERENCE_RUN_ID }}
+          github-token: ${{ secrets.MODEL_REFERENCE_READ_TOKEN }}
+          path: ${{ runner.temp }}/agropilot-reference
+
+      - name: Check the 54 real ONNX predictions offline
+        run: |
+          reference="$RUNNER_TEMP/agropilot-reference"
+          if [[ ! -f "$reference/models/candidates/MobileNet-42-opset17.onnx" ||
+                ! -f "$reference/datasets/agropilot-unified/v8/release.json" ||
+                ! -f "$reference/datasets/agropilot-unified/v8/validation.csv" ]]; then
+            echo "::error::The reference bundle is missing its ONNX model or V8 manifests."
+            exit 1
+          fi
+          log="$(mktemp)"
+          trap 'rm -f "$log"' EXIT
+          docker_args=(
+            --rm --pull never --network none --read-only
+            --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp
+            --mount "type=bind,source=$PWD/backend/app,target=/app/app,readonly"
+            --mount "type=bind,source=$PWD/backend/scripts,target=/app/scripts,readonly"
+            --mount "type=bind,source=$reference/models,target=/app/models,readonly"
+            --mount "type=bind,source=$reference/datasets,target=/app/datasets,readonly"
+          )
+          if ! docker run "${docker_args[@]}" agropilot-onnx-reference python scripts/reference_regression.py >"$log" 2>&1; then
+            echo "::error::Real ONNX reference failed. Reproduce it locally with the matching private bundle."
+            exit 1
+          fi
+          echo "Candidate API reference passed."

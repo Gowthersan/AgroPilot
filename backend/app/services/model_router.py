@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from asyncio import to_thread
+import os
+from pathlib import Path
 from time import perf_counter
 from typing import Any
 
@@ -11,10 +14,12 @@ from app.inference.base import BaseInferenceModel, ModelPrediction
 from app.inference.cropnet_cassava import CropNetCassavaModel
 from app.inference.hf_resnet_plant_disease import HFResNetPlantDiseaseModel
 from app.inference.mock_model import MockPlantDiseaseModel
+from app.inference.model_registry import ModelManifest, load_model_registry
 from app.inference.vit_crop_leaf_diseases import VITCropLeafDiseasesModel
 from app.services.crop_signal_catalog import CropSignalCatalog
 
 logger = get_logger(__name__)
+MOBILENET_CANDIDATE = "mobilenet_v8_candidate"
 
 
 @instrument_service
@@ -22,18 +27,41 @@ class ModelRouter:
     def __init__(self, settings: Settings):
         self.settings = settings
         self.signal_catalog = CropSignalCatalog()
+        registry = load_model_registry()
+        self.manifests: dict[str, ModelManifest] = {}
+
+        def register(model_key: str, override: str | None, *, variant: str | None = None) -> str:
+            manifest = registry[variant or model_key]
+            self.manifests[model_key] = manifest
+            return str(manifest.resolve(override))
+
         self.models: dict[str, BaseInferenceModel] = {
-            "cropnet_cassava": CropNetCassavaModel(settings.cassava_model_path),
+            "cropnet_cassava": CropNetCassavaModel(
+                register("cropnet_cassava", settings.cassava_model_path)
+            ),
             "hf_resnet_plant_disease": HFResNetPlantDiseaseModel(
-                settings.general_resnet_model_path,
+                register("hf_resnet_plant_disease", settings.general_resnet_model_path),
                 settings.model_device,
             ),
             "vit_crop_leaf_diseases": VITCropLeafDiseasesModel(
-                settings.vit_model_path,
+                register("vit_crop_leaf_diseases", settings.vit_model_path),
                 settings.model_device,
             ),
             "mock_plant_disease": MockPlantDiseaseModel(),
         }
+        if settings.enable_mobilenet_candidate:
+            from app.inference.mobilenet_candidate import MobileNetCandidate
+
+            runtime = settings.mobilenet_candidate_runtime
+            if runtime is None:
+                configured_path = settings.mobilenet_candidate_path or ""
+                runtime = "pytorch" if Path(configured_path).suffix.lower() == ".pt" else "onnx"
+            self.models[MOBILENET_CANDIDATE] = MobileNetCandidate(
+                register(
+                    MOBILENET_CANDIDATE, settings.mobilenet_candidate_path, variant=f"mobilenet_v8_{runtime}"
+                ),
+                runtime=runtime,
+            )
         self.load_warnings: list[str] = []
 
     async def load_models(self) -> None:
@@ -72,6 +100,22 @@ class ModelRouter:
             return await self._mock_fallback(image_path, metadata, crop, warnings)
         raise AppException("No inference model available", 503, code="model_unavailable")
 
+    async def predict_candidate(self, image_path: str, crop: str) -> ModelPrediction:
+        candidate = self.models.get(MOBILENET_CANDIDATE)
+        if candidate is None:
+            raise AppException("Candidate inference is disabled", 404)
+        signal = self.signal_catalog.require_supported(crop).model_signal
+        if not candidate.supports_crop(signal):
+            raise AppException("Crop not supported by candidate", 422, code="unsupported_crop")
+        result = await self._predict_with_model(
+            model_key=MOBILENET_CANDIDATE, image_path=image_path,
+            metadata={"normalized_crop": signal}, crop=signal,
+            router_reason="Évaluation explicite du candidat MobileNet V8.", warnings=[],
+        )
+        if result is None:
+            raise AppException("Candidate unavailable", 503, code="model_unavailable")
+        return result
+
     def status(self) -> dict[str, Any]:
         return {
             key: {
@@ -83,13 +127,24 @@ class ModelRouter:
             for key, model in self.models.items()
         }
 
+    async def check_readiness(self) -> None:
+        if self.settings.enable_real_models:
+            ready = all(self.models[key].loaded for key in self.manifests)
+        else:
+            ready = self.settings.allow_mock_inference and self.models["mock_plant_disease"].loaded
+        if not ready:
+            raise AppException("Configured models are unavailable", 503, code="model_unavailable")
+
     async def _load_real_models(self) -> None:
+        os.environ["USE_TF"] = "0"
         for model_key, model in self.models.items():
             if model_key == "mock_plant_disease":
                 continue
             await self._load_model(model_key, model)
 
     async def _load_model(self, model_key: str, model: BaseInferenceModel) -> None:
+        if model.loaded:
+            return
         started_at = perf_counter()
         logger.info(
             "Inference model loading started",
@@ -100,8 +155,10 @@ class ModelRouter:
             },
         )
         try:
+            await to_thread(self.manifests[model_key].verify, Path(model.model_path))
             await model.load()
         except Exception as exc:
+            model.load_error = str(exc)
             self.load_warnings.append(
                 f"Le modèle réel {model_key} est indisponible. "
                 "Consulte les logs backend ou /api/v1/health."
@@ -185,6 +242,7 @@ class ModelRouter:
 
         result.router_reason = router_reason
         result.warnings = [*warnings, *result.warnings]
+        result.raw_output["artifact"] = self.manifests[model_key].trace()
         logger.info(
             "Model inference completed",
             extra={
@@ -201,6 +259,17 @@ class ModelRouter:
             },
         )
         return result
+
+    def model_versions(self) -> dict[str, Any]:
+        return {
+            key: {
+                **manifest.trace(),
+                "classes": manifest.classes,
+                "loaded": self.models[key].loaded,
+                "hash_verified": self.models[key].loaded,
+            }
+            for key, manifest in self.manifests.items()
+        }
 
     async def _mock_fallback(
         self,

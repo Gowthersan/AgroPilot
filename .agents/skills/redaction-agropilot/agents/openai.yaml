@@ -1,4 +1,0 @@
-interface:
-  display_name: "Rédaction du portfolio"
-  short_description: "Récits, articles et audit éditorial du portfolio"
-  default_prompt: "Utilise $redaction-portfolio pour transformer un projet de mon CV en un récit concret de trois paragraphes."

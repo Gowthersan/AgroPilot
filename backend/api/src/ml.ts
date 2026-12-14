@@ -6,15 +6,15 @@ import {
 } from "@nestjs/common";
 @Injectable()
 export class MlService {
-  async health(): Promise<{ models: unknown } | undefined> {
+  async health(path: "/health" | "/health/ready" = "/health"): Promise<{ models?: unknown } | undefined> {
     const start = Date.now();
     try {
       const response = await fetch(
-        `${process.env.ML_SERVICE_URL || "http://127.0.0.1:8000"}/health`,
+        `${process.env.ML_SERVICE_URL || "http://127.0.0.1:8000"}${path}`,
         { signal: AbortSignal.timeout(5000) },
       );
       if (!response.ok) throw new Error("ML health check failed");
-      const result = await response.json() as { models: unknown };
+      const result = await response.json() as { models?: unknown };
       console.log(JSON.stringify({ event: "ml.health", success: true, duration_ms: Date.now() - start }));
       return result;
     } catch {
@@ -43,6 +43,9 @@ export class MlService {
         const error: { code?: string } = await response.json().catch(() => ({}));
         if (response.status === 422 && error?.code === "unsupported_crop") {
           throw new HttpException({ message: "Crop not supported", code: error.code }, 422);
+        }
+        if (response.status === 422 && error?.code === "low_quality_image") {
+          throw new HttpException({ message: "Please take a clearer photo", code: error.code }, 422);
         }
         if (response.status === 503 && error?.code === "model_unavailable") {
           throw new ServiceUnavailableException({ code: error.code });

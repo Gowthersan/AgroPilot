@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "description": "Correspondances conservatrices ; les classes absentes ne sont pas comparables et restent sans correspondance.",
+  "cropnet_cassava": {
+    "cassava_bacterial_blight": "cassava:bacterial_blight",
+    "cassava_brown_streak_disease": "cassava:brown_streak_disease",
+    "cassava_mosaic_disease": "cassava:mosaic_disease",
+    "cassava_healthy": "cassava:healthy"
+  },
+  "hf_resnet_plant_disease": {
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": "maize:gray_leaf_spot",
+    "Corn_(maize)___healthy": "maize:healthy"
+  },
+  "vit_crop_leaf_diseases": {
+    "Corn___Gray_Leaf_Spot": "maize:gray_leaf_spot",
+    "Corn___Healthy": "maize:healthy"
+  }
+}

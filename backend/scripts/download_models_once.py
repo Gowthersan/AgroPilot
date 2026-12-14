@@ -1,81 +1,58 @@
 from __future__ import annotations
 
+import json
 import shutil
+from hashlib import file_digest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import kagglehub
 from huggingface_hub import snapshot_download
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
-MODEL_ROOT = BACKEND_ROOT / "app" / "models" / "models-ml"
+REGISTRY_PATH = BACKEND_ROOT / "app" / "data" / "model_registry.json"
+SERVED_MODELS = ("cropnet_cassava", "hf_resnet_plant_disease", "vit_crop_leaf_diseases")
 
-MODEL_TARGETS = {
-    "cropnet": MODEL_ROOT / "01-cropnet-cassava",
-    "resnet": MODEL_ROOT / "02-agri-plant-disease-resnet50",
-    "vit": MODEL_ROOT / "03-crop-leaf-diseases-vit",
-}
+
+def verify_artifact(directory: Path, files: dict[str, str]) -> None:
+    for name, expected in files.items():
+        with (directory / name).open("rb") as stream:
+            if file_digest(stream, "sha256").hexdigest() != expected:
+                raise ValueError(f"Unexpected SHA-256 for {directory.name}/{name}")
+
+
+def source_directory(manifest: dict, cache: Path) -> Path:
+    source = manifest["provenance"]
+    if manifest["runtime"] == "tensorflow_saved_model":
+        return Path(kagglehub.model_download(source["repository"]))
+    return Path(snapshot_download(
+        repo_id=source["repository"], revision=source["revision"],
+        allow_patterns=list(manifest["files"]), cache_dir=cache,
+    ))
+
+
+def install(manifest: dict) -> None:
+    target = BACKEND_ROOT / manifest["artifact_path"]
+    if target.exists():
+        verify_artifact(target, manifest["files"])
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=target.parent) as temp:
+        staging = Path(temp) / target.name
+        source = source_directory(manifest, Path(temp) / "cache")
+        for name in manifest["files"]:
+            destination = staging / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source / name, destination)
+        verify_artifact(staging, manifest["files"])
+        staging.rename(target)
 
 
 def main() -> None:
-    MODEL_ROOT.mkdir(parents=True, exist_ok=True)
-    download_cropnet()
-    download_hugging_face_models()
-    verify_required_files()
-    print(f"All model artifacts are ready in {MODEL_ROOT}")
-
-
-def download_cropnet() -> None:
-    source = Path(
-        kagglehub.model_download(
-            "google/cropnet/tensorFlow2/classifier-cassava-disease-v1"
-        )
-    )
-    target = MODEL_TARGETS["cropnet"]
-    target.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(source / "saved_model.pb", target / "saved_model.pb")
-    shutil.copytree(source / "variables", target / "variables", dirs_exist_ok=True)
-
-
-def download_hugging_face_models() -> None:
-    download_hugging_face_model(
-        repository="mesabo/agri-plant-disease-resnet50",
-        target=MODEL_TARGETS["resnet"],
-    )
-    download_hugging_face_model(
-        repository="wambugu71/crop_leaf_diseases_vit",
-        target=MODEL_TARGETS["vit"],
-    )
-
-
-def download_hugging_face_model(repository: str, target: Path) -> None:
-    snapshot_download(
-        repo_id=repository,
-        local_dir=target,
-        allow_patterns=[
-            "config.json",
-            "preprocessor_config.json",
-            "model.safetensors",
-        ],
-    )
-
-
-def verify_required_files() -> None:
-    required_files = (
-        MODEL_TARGETS["cropnet"] / "saved_model.pb",
-        MODEL_TARGETS["cropnet"] / "variables" / "variables.index",
-        MODEL_TARGETS["cropnet"]
-        / "variables"
-        / "variables.data-00000-of-00001",
-        MODEL_TARGETS["resnet"] / "config.json",
-        MODEL_TARGETS["resnet"] / "preprocessor_config.json",
-        MODEL_TARGETS["resnet"] / "model.safetensors",
-        MODEL_TARGETS["vit"] / "config.json",
-        MODEL_TARGETS["vit"] / "preprocessor_config.json",
-        MODEL_TARGETS["vit"] / "model.safetensors",
-    )
-    missing_files = [str(path) for path in required_files if not path.is_file()]
-    if missing_files:
-        raise RuntimeError("Model download incomplete: " + ", ".join(missing_files))
+    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    for key in SERVED_MODELS:
+        install(registry[key])
+    print("Verified local served artifacts.")
 
 
 if __name__ == "__main__":

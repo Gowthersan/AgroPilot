@@ -13,8 +13,8 @@ L’API NestJS utilise PostgreSQL/Neon via Prisma, des sessions opaques hachées
 - NestJS, Prisma et PostgreSQL Neon pour la persistance
 - Sessions opaques hach�es et mots de passe bcrypt dans l�API NestJS
 - Upload multipart, Pillow/Numpy pour prétraitement image
-- NVIDIA Chat Completions pour le LLM Advisor
-- Modèles ML locaux montés depuis `app/models/models-ml`
+- Gemini pour le LLM Advisor
+- Modèles ML locaux montés depuis `models/`
 - Docker et Docker Compose
 
 ## Dépendances
@@ -22,23 +22,27 @@ L’API NestJS utilise PostgreSQL/Neon via Prisma, des sessions opaques hachées
 L’image Docker installe PyTorch CPU avant de résoudre les dépendances ci-dessous.
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-ml.txt
 ```
 
 `requirements-download.txt` est réservé au téléchargement manuel ponctuel via `scripts/download_models_once.py`. Il n'est jamais utilisé par l'API FastAPI.
+
+`requirements.txt` fournit le socle FastAPI. L’installation ML ajoute les runtimes,
+`requirements-test.txt` fournit le client de test HTTP et `requirements-export.txt`
+contient les dépendances de l’export ONNX.
 
 ## Modèles Locaux
 
 Les modèles doivent être présents localement:
 
 ```text
-app/models/models-ml/
+models/served/
 ├── 01-cropnet-cassava/
 ├── 02-agri-plant-disease-resnet50/
 └── 03-crop-leaf-diseases-vit/
 ```
 
-Le backend ne télécharge aucun modèle au runtime. Les runtimes d'inférence locaux CPU (`transformers`, `torch`, `tensorflow-cpu`) sont installés depuis `requirements.txt`, mais aucun runtime d'entraînement, CUDA, `tensorflow-hub`, `torchvision` ou `accelerate` n'est installé.
+Le registre `app/data/model_registry.json` définit les versions et les empreintes vérifiées au démarrage. Les anciens dossiers sous `app/models/models-ml/` restent compatibles. Les chemins relatifs explicites se résolvent depuis la racine du backend.
 
 Variables clés:
 
@@ -47,10 +51,9 @@ ENABLE_REAL_MODELS=true
 ENABLE_MOCK_FALLBACK=false
 ENABLE_MODEL_DOWNLOAD=false
 MODEL_LOAD_MODE=local
-MODEL_BASE_DIR=app/models/models-ml
-CASSAVA_MODEL_PATH=app/models/models-ml/01-cropnet-cassava
-GENERAL_RESNET_MODEL_PATH=app/models/models-ml/02-agri-plant-disease-resnet50
-VIT_MODEL_PATH=app/models/models-ml/03-crop-leaf-diseases-vit
+ENABLE_MOBILENET_CANDIDATE=false
+MOBILENET_CANDIDATE_RUNTIME=onnx
+USE_TF=0
 HF_HUB_OFFLINE=1
 TRANSFORMERS_OFFLINE=1
 MODEL_DEVICE=cpu
@@ -78,6 +81,7 @@ ENABLE_MOCK_FALLBACK=false
 Vérifie les modèles montés avec `docker compose run --rm --no-deps ml python scripts/verify_models.py`. Les modèles sont montés en lecture seule.
 
 ```yaml
+./models:/app/models:ro
 ./app/models/models-ml:/app/app/models/models-ml:ro
 ```
 
@@ -88,7 +92,7 @@ Ils ne sont pas copiés dans l'image Docker.
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-ml.txt
 test -f .env || cp .env.example .env
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
@@ -142,7 +146,7 @@ Pour éviter de deviner la valeur `crop`, récupère les signaux supportés:
 curl "http://localhost:3001/api/v1/crops/signals"
 ```
 
-Chat agricole authentifié utilisant le LLM NVIDIA configuré côté serveur:
+Chat agricole authentifié utilisant le LLM Gemini configuré côté serveur:
 
 ```bash
 curl -X POST "http://localhost:3001/api/v1/assistant/chat" ^
@@ -151,7 +155,7 @@ curl -X POST "http://localhost:3001/api/v1/assistant/chat" ^
   -d "{\"messages\":[{\"role\":\"user\",\"content\":\"Pourquoi mes feuilles jaunissent ?\"}],\"context\":{\"crop_names\":[\"Maïs\"]}}"
 ```
 
-La clé NVIDIA reste exclusivement dans le backend. Le client transmet au maximum douze
+La clé Gemini reste exclusivement dans le backend. Le client transmet au maximum douze
 messages et un contexte agricole borné.
 
 Puis crée une culture/parcelle avec le signal modèle canonique:
@@ -195,16 +199,15 @@ L’API renvoie `429 analysis_rate_limited` et `Retry-After` après cinq tentati
 
 ## LLM Advisor
 
-`LLMAdvisorService` utilise NVIDIA Chat Completions si `NVIDIA_API_KEY` est configurée:
+`LLMAdvisorService` utilise Gemini si `GEMINI_API_KEY` est configurée.
 
 ```env
-NVIDIA_API_KEY=nvapi_xxx
-NVIDIA_CHAT_INVOKE_URL=https://integrate.api.nvidia.com/v1/chat/completions
-NVIDIA_CHAT_MODEL=stepfun-ai/step-3.7-flash
-NVIDIA_CHAT_STREAM=true
+ENABLE_LLM_ADVISOR=true
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.1-flash-lite
 ```
 
-La clé ne doit jamais être commitée. Si l'API NVIDIA n'est pas disponible, `RecommendationEngine` produit un JSON local strict.
+La clé ne doit jamais être commitée. Si l'API Gemini n'est pas disponible, `RecommendationEngine` produit un JSON local strict.
 
 ## Téléchargement des modèles locaux
 

@@ -1,0 +1,11 @@
+{
+  "release": "v8",
+  "release_sha256": "9479d7d5354d914ad4ceff6c9940607654674113e1637a89b907801cd4bd2e30",
+  "seeds": [42, 73, 101],
+  "epochs": 6,
+  "patience": 3,
+  "batch_size": 64,
+  "workers": 4,
+  "learning_rate": 0.0003,
+  "pretrained": true
+}

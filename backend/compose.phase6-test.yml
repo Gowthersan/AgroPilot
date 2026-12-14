@@ -1,0 +1,75 @@
+x-local-api: &local-api
+  DATABASE_URL: postgresql://agropilot:agropilot-local@postgres:5432/agropilot?sslmode=disable
+  AWS_ACCESS_KEY_ID: agropilot-local
+  AWS_SECRET_ACCESS_KEY: agropilot-local-storage
+  AWS_ENDPOINT_URL_S3: http://s3:8333
+  AWS_REGION: us-east-1
+  NEON_STORAGE_BUCKET: agropilot
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agropilot
+      POSTGRES_USER: agropilot
+      POSTGRES_PASSWORD: agropilot-local
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./scripts/init_rag.sql:/docker-entrypoint-initdb.d/10-rag.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "agropilot", "-d", "agropilot"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  s3:
+    image: chrislusf/seaweedfs:4.57
+    environment:
+      AWS_ACCESS_KEY_ID: agropilot-local
+      AWS_SECRET_ACCESS_KEY: agropilot-local-storage
+      S3_BUCKET: agropilot
+    volumes:
+      - object-data:/data
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8333"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  api:
+    environment: *local-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      s3:
+        condition: service_healthy
+
+  rag:
+    environment:
+      RAG_DATABASE_URL: postgresql://agropilot:agropilot-local@postgres:5432/agropilot?sslmode=disable
+      ENABLE_LLM_ADVISOR: "false"
+      GEMINI_API_KEY: ""
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  tools:
+    image: agropilot-backend-tools:${BACKEND_RELEASE_TAG:-local}
+    build:
+      context: ./api
+      target: tools
+    profiles: ["tools"]
+    environment:
+      <<: *local-api
+      DATABASE_URL_UNPOOLED: postgresql://agropilot:agropilot-local@postgres:5432/agropilot?sslmode=disable
+      TEST_API_BASE_URL: http://api:3001/api/v1
+      TEST_USE_MOCK_INFERENCE: ${TEST_USE_MOCK_INFERENCE:-0}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      s3:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  object-data:

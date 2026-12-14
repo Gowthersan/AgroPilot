@@ -1,0 +1,46 @@
+{
+  "baseline": {
+    "available": true,
+    "branch": "agro-web",
+    "branch_fingerprint": "6f11bbd741dcfeb0157b0a8e06e0312342323704b33bb84f849af9441f70471f",
+    "changes": [
+      {
+        "path": "todo/checklist-backend-ml-production.md",
+        "status": " M"
+      },
+      {
+        "path": ".agents/skills/ai-rag-architecture/",
+        "status": "??"
+      },
+      {
+        "path": ".agents/skills/ml-rl-dl-lifecycle/",
+        "status": "??"
+      },
+      {
+        "path": "backend/scripts/training/",
+        "status": "??"
+      },
+      {
+        "path": "docs/",
+        "status": "??"
+      }
+    ],
+    "errors": [],
+    "paths_redacted": false,
+    "revision": "25d49100f1c0e0047b978191caa56f77c912a525",
+    "status_fingerprint": "29a754210b172ead0fd319e5ec7532da4f9cfb2bd5c5b71c8da6a53fcb0b9dcb",
+    "upstream": "origin/agro-web",
+    "upstream_error": null,
+    "verified": true
+  },
+  "checkpoints": [],
+  "created_at": "2026-12-12T13:21:14+00:00",
+  "current_phase": "verify",
+  "last_event_id": "c78a41eb-b30e-434f-8206-54838febb05b",
+  "root": "C:\\Users\\morel\\Documents\\GitHub\\AgroPilot",
+  "run_id": "agropilot-phase3-v8",
+  "schema_version": 1,
+  "status": "active",
+  "task": "Reproduire le benchmark V7 sur la V8 priv\u00e9e Kaggle et v\u00e9rifier les trois poids en local.",
+  "updated_at": "2026-12-12T13:47:38+00:00"
+}

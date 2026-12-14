@@ -1,0 +1,12 @@
+# Mission à donner à l’agent · Préparation Kaggle AgroPilot
+
+Tu es responsable de la préparation reproductible d’une étude de classification d’images. Applique $ml-rl-dl-lifecycle, $ml-engineer et les consignes de phase AgroPilot. Lis docs/framing.md et docs/etude-ml/README.md. Le propriétaire lance lui-même le calcul. Ta mission s’arrête avant toute exécution sur Kaggle.
+
+1. Vérifie que le fichier docs/etude-ml/agropilot-v8.ipynb contient les 22 sections, les six familles, les contrôles d’intégrité et les cellules de visualisation. Ne remplace aucun bloc par un appel à train.py.
+2. Utilise le navigateur connecté. Crée un nouveau brouillon privé, importe le notebook entier et conserve ses titres, ses explications en français et ses sorties vides. Ne modifie aucune version V7 ou V8 existante. N’utilise pas de commande push susceptible de démarrer un calcul.
+3. Réutilise les quatre entrées décrites dans le README. Contrôle visuellement les dossiers, la présence des poids et l’absence de doublons. Aucun nouveau transfert de données sans accord explicite. Ne redistribue pas Cassava. Laisse au propriétaire la connexion, les conditions et les vérifications de compte.
+4. Vérifie confidentialité, quota GPU affiché, accélérateur et SMOKE = False. Ne lance aucune cellule, aucun entraînement et aucune sauvegarde avec exécution. Si une entrée manque, précise son nom et le blocage. Rends le lien du brouillon, les contrôles effectués et l’action restante.
+5. Après retour de l’utilisateur uniquement, récupérer les sorties privées. Contrôler les empreintes, les 18 essais distincts, les neuf classes et l’alignement des prédictions. Recalculer les F1 macro depuis les probabilités et les étiquettes de validation. Vérifier les maxima par graine, les supports et le nombre de faux sains. Signaler les écarts et refuser toute conclusion sur un essai réduit ou incomplet.
+6. Compléter le README avec les preuves, les figures agrégées autorisées et une interprétation critique. Séparer observations, hypothèses et pistes de vérification. Ne promettre aucun score. Conserver les échecs. Ne promouvoir aucun modèle et ne pas ouvrir la phase 4. La parité de prétraitement et le comparateur des modèles servis restent à vérifier séparément.
+
+Pour une future étude, reprendre cette succession de décisions en redéfinissant la cible, l’unité de séparation, le coût des erreurs, le témoin, les métriques et les droits avant de modifier les cellules. Ne pas transposer automatiquement les paramètres V8.

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import unittest
 from unittest.mock import patch
 
@@ -10,18 +9,12 @@ from app.services.llm_advisor_service import LLMAdvisorService
 from app.services.recommendation_engine import RecommendationEngine
 
 
-class StreamResponse:
-    def iter_lines(self):
-        yield f"data: {json.dumps({'choices': [{'delta': {'content': None}}]})}".encode()
-        yield f"data: {json.dumps({'choices': [{'delta': {'content': 'Bonjour'}}]})}".encode()
-        yield b"data: [DONE]"
-
-
 class LLMAdvisorServiceTests(unittest.TestCase):
     def setUp(self) -> None:
         settings = Settings(
+            _env_file=None,
             enable_llm_advisor=True,
-            nvidia_api_key="test-key",
+            gemini_api_key="test-key",
         )
         self.service = LLMAdvisorService(settings, RecommendationEngine())
         asyncio.run(self.service.load())
@@ -38,7 +31,7 @@ class LLMAdvisorServiceTests(unittest.TestCase):
             "symptoms": [],
         }
 
-    def test_unreliable_real_prediction_is_still_sent_to_nvidia(self) -> None:
+    def test_unreliable_real_prediction_is_still_sent_to_gemini(self) -> None:
         generated = {
             "brief_diagnosis": "Diagnostic non fiable.",
             "observed_symptoms": [],
@@ -52,10 +45,10 @@ class LLMAdvisorServiceTests(unittest.TestCase):
             result = asyncio.run(self.service.generate_advice(self.context))
 
         call.assert_called_once_with(self.context)
-        self.assertEqual(result["_advisor"]["source"], "nvidia")
+        self.assertEqual(result["_advisor"]["source"], "gemini")
         self.assertFalse(result["_advisor"]["used_fallback"])
 
-    def test_mock_prediction_never_reaches_nvidia(self) -> None:
+    def test_mock_prediction_never_reaches_gemini(self) -> None:
         context = {**self.context, "is_fallback": True}
 
         with patch.object(self.service, "_generate_sync") as call:
@@ -65,11 +58,12 @@ class LLMAdvisorServiceTests(unittest.TestCase):
         self.assertEqual(result["_advisor"]["source"], "local")
         self.assertEqual(result["_advisor"]["fallback_reason"], "mock_model_result")
 
-    def test_stream_ignores_null_content_chunks(self) -> None:
-        content = self.service._read_stream(StreamResponse())
-
-        self.assertEqual(content, "Bonjour")
-
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_gemini_advice_omits_private_fields(self) -> None:
+        content = '{"brief_diagnosis":"Indéterminé","observed_symptoms":[],"possible_causes":[],"decisions":[],"farmer_message":"Photo","warnings":[]}'
+        with patch.object(self.service, "_gemini_response", return_value=content) as generate:
+            result = self.service._generate_sync({**self.context, "location": "private-location", "notes": "private-notes"})
+        self.assertEqual(result["decisions"], [])
+        prompt = generate.call_args.args[0][-1]["content"]
+        self.assertNotIn("private-location", prompt)
+        self.assertNotIn("private-notes", prompt)
+        self.assertTrue(generate.call_args.kwargs["structured"])

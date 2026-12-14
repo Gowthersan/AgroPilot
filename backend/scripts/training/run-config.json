@@ -1,0 +1,11 @@
+{
+  "release": "v7",
+  "release_sha256": "3690d36584f2ed9680817d0caa401fb624d5481a2576a970033ef03b435ebc27",
+  "seeds": [42, 73, 101],
+  "epochs": 6,
+  "patience": 3,
+  "batch_size": 64,
+  "workers": 4,
+  "learning_rate": 0.0003,
+  "pretrained": true
+}

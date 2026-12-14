@@ -8,6 +8,8 @@ node_modules
 **/node_modules
 api/dist
 app/models/models-ml
+models
+tmp
 uploads
 model_cache
 backups

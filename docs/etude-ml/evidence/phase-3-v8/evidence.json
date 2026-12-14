@@ -1,0 +1,44 @@
+{
+  "artifacts": [
+    {
+      "created_at": "2026-12-12T13:21:41+00:00",
+      "id": "d8e119b0-1413-46b6-a9ce-315ed7b983e8",
+      "layer": "local",
+      "path": ".agents\\apex\\runs\\agropilot-phase3-v8\\artifacts\\preflight.md",
+      "phase": "examine",
+      "revision": "25d49100f1c0e0047b978191caa56f77c912a525",
+      "sha256": "e40f977a80302ecb05a8db8653a5894a87a4a580a9cd826199a6c12042c81807",
+      "size": 1996,
+      "status": "current",
+      "task_id": null,
+      "type": "review"
+    },
+    {
+      "created_at": "2026-12-12T13:32:32+00:00",
+      "id": "547d98aa-2f3d-416a-ad08-05506ff309d7",
+      "layer": "local",
+      "path": ".agents\\apex\\runs\\agropilot-phase3-v8\\artifacts\\verify-v8.py",
+      "phase": "verify",
+      "revision": "25d49100f1c0e0047b978191caa56f77c912a525",
+      "sha256": "d32fa5ad00fcaed7375b426a88efa2d430b43f2d3c42759b4adb441e417de3ba",
+      "size": 5903,
+      "status": "current",
+      "task_id": null,
+      "type": "verification-script"
+    },
+    {
+      "created_at": "2026-12-12T13:47:38+00:00",
+      "id": "387fcad5-eba2-41cd-a766-220744d1584d",
+      "layer": "local",
+      "path": "backend\\app\\models\\models-ml\\experiments\\agropilot-phase3-v8\\report.md",
+      "phase": "verify",
+      "revision": "25d49100f1c0e0047b978191caa56f77c912a525",
+      "sha256": "9196d2c71fc73460d3045119f73a57069665f65cb5d1645dc879a24d7e996b88",
+      "size": 1564,
+      "status": "current",
+      "task_id": null,
+      "type": "runtime-proof"
+    }
+  ],
+  "schema_version": 1
+}

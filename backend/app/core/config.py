@@ -3,11 +3,10 @@ from __future__ import annotations
 import json
 import os
 from functools import lru_cache
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
 
 class Settings(BaseSettings):
     app_name: str = "AgroPilot Backend"
@@ -27,29 +26,31 @@ class Settings(BaseSettings):
     enable_mock_fallback: bool = False
     enable_model_download: bool = False
     model_load_mode: str = "local"
+    enable_mobilenet_candidate: bool = False
+    mobilenet_candidate_runtime: Literal["onnx", "pytorch"] | None = None
+    mobilenet_candidate_path: str | None = None
 
     model_base_dir: str = "app/models/models-ml"
-    cassava_model_path: str = "app/models/models-ml/01-cropnet-cassava"
-    general_resnet_model_path: str = "app/models/models-ml/02-agri-plant-disease-resnet50"
-    vit_model_path: str = "app/models/models-ml/03-crop-leaf-diseases-vit"
+    cassava_model_path: str | None = None
+    general_resnet_model_path: str | None = None
+    vit_model_path: str | None = None
     hf_hub_offline: bool = True
     transformers_offline: bool = True
     model_device: str = "cpu"
-    nvidia_api_key: str | None = None
-    nvidia_chat_invoke_url: str = "https://integrate.api.nvidia.com/v1/chat/completions"
-    nvidia_chat_model: str = "stepfun-ai/step-3.7-flash"
-    nvidia_chat_stream: bool = True
-    nvidia_chat_max_tokens: int = 16384
-    nvidia_chat_temperature: float = 1.0
-    nvidia_chat_top_p: float = 0.95
-    nvidia_chat_timeout_seconds: int = 90
-    nvidia_llm_include_image: bool = False
+
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-3.1-flash-lite"
+    gemini_timeout_seconds: float = Field(default=20, gt=0, le=60)
+
     model_cache_dir: str = "model_cache"
 
     upload_dir: str = "uploads"
     max_upload_size_mb: int = 10
 
     ml_internal_token: str | None = None
+    inference_service_url: str | None = None
+    rag_service_url: str | None = None
+    rag_database_url: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -85,10 +86,10 @@ class Settings(BaseSettings):
     def max_upload_size_bytes(self) -> int:
         return self.max_upload_size_mb * 1024 * 1024
 
-
 @lru_cache
 def get_settings() -> Settings:
     settings = Settings()
+    os.environ["USE_TF"] = "0"
     if settings.hf_hub_offline:
         os.environ.setdefault("HF_HUB_OFFLINE", "1")
     if settings.transformers_offline:

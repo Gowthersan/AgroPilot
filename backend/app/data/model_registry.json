@@ -1,0 +1,345 @@
+{
+  "cropnet_cassava": {
+    "version": "agropilot-legacy-1",
+    "runtime": "tensorflow_saved_model",
+    "stage": "legacy",
+    "artifact_path": "models/served/01-cropnet-cassava",
+    "legacy_path": "app/models/models-ml/01-cropnet-cassava",
+    "files": {
+      "saved_model.pb": "aac5d946061721786ff2cd3e8e49515d1cf660f9982a10266b519cd679410992",
+      "variables/variables.index": "54749e7c840c85fb08409ec1911128675e743498735e08f12f50ee8d27bd9199",
+      "variables/variables.data-00000-of-00001": "dd6919af91cf984853e8c57a30a8bd08adbad99d424fda57474e871904a7a1e0"
+    },
+    "classes": [
+      "cassava_bacterial_blight",
+      "cassava_brown_streak_disease",
+      "cassava_green_mite",
+      "cassava_mosaic_disease",
+      "cassava_healthy",
+      "unknown"
+    ],
+    "preprocessing": {
+      "storage": "RGB JPEG quality 92",
+      "resize": [
+        224,
+        224
+      ],
+      "dtype": "float32",
+      "scale": "1/255",
+      "layout": "NHWC"
+    },
+    "thresholds": {
+      "service_minimum_confidence": 0.45,
+      "calibrated": false
+    },
+    "metrics": {
+      "public_test_common_classes_n": 2847,
+      "public_test_common_classes_macro_f1": 0.7186
+    },
+    "provenance": {
+      "repository": "google/cropnet/tensorFlow2/classifier-cassava-disease-v1",
+      "upstream_revision_confirmed": false,
+      "training_independence_established": false
+    },
+    "model_card": "docs/etude-ml/phase-5.md"
+  },
+  "hf_resnet_plant_disease": {
+    "version": "agropilot-legacy-1",
+    "runtime": "transformers_pytorch",
+    "stage": "legacy",
+    "artifact_path": "models/served/02-agri-plant-disease-resnet50",
+    "legacy_path": "app/models/models-ml/02-agri-plant-disease-resnet50",
+    "files": {
+      "config.json": "8dfecef99de38c9e38de87cb757407211aaa52d7c95fdbea1f9908e42cada9dc",
+      "preprocessor_config.json": "07c027b5352e4ef493cc7e02bb7667f4422a7e1785f60561a6caf9d2e743180e",
+      "model.safetensors": "dae1b37f3095cf6446bbaaaee58e524ab755944ffa22da9954e90d0b7af3be33"
+    },
+    "classes": [
+      "Apple___Apple_scab",
+      "Apple___Black_rot",
+      "Apple___Cedar_apple_rust",
+      "Apple___healthy",
+      "Blueberry___healthy",
+      "Cherry_(including_sour)___Powdery_mildew",
+      "Cherry_(including_sour)___healthy",
+      "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+      "Corn_(maize)___Common_rust_",
+      "Corn_(maize)___Northern_Leaf_Blight",
+      "Corn_(maize)___healthy",
+      "Grape___Black_rot",
+      "Grape___Esca_(Black_Measles)",
+      "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)",
+      "Grape___healthy",
+      "Orange___Haunglongbing_(Citrus_greening)",
+      "Peach___Bacterial_spot",
+      "Peach___healthy",
+      "Pepper,_bell___Bacterial_spot",
+      "Pepper,_bell___healthy",
+      "Potato___Early_blight",
+      "Potato___Late_blight",
+      "Potato___healthy",
+      "Raspberry___healthy",
+      "Soybean___healthy",
+      "Squash___Powdery_mildew",
+      "Strawberry___Leaf_scorch",
+      "Strawberry___healthy",
+      "Tomato___Bacterial_spot",
+      "Tomato___Early_blight",
+      "Tomato___Late_blight",
+      "Tomato___Leaf_Mold",
+      "Tomato___Septoria_leaf_spot",
+      "Tomato___Spider_mites Two-spotted_spider_mite",
+      "Tomato___Target_Spot",
+      "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+      "Tomato___Tomato_mosaic_virus",
+      "Tomato___healthy"
+    ],
+    "preprocessing": {
+      "storage": "RGB JPEG quality 92",
+      "processor": {
+        "crop_pct": 0.875,
+        "do_normalize": true,
+        "do_rescale": true,
+        "do_resize": true,
+        "image_mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "image_processor_type": "ConvNextFeatureExtractor",
+        "image_std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "resample": 3,
+        "rescale_factor": 0.00392156862745098,
+        "size": {
+          "shortest_edge": 224
+        }
+      },
+      "use_fast": false
+    },
+    "thresholds": {
+      "service_minimum_confidence": 0.45,
+      "calibrated": false
+    },
+    "metrics": {
+      "public_test_common_classes_n": 20,
+      "public_test_common_classes_macro_f1": 0.9251
+    },
+    "provenance": {
+      "repository": "mesabo/agri-plant-disease-resnet50",
+      "revision": "61aa6c309c8e023f1cef5761254039254fddebed",
+      "training_independence_established": false
+    },
+    "model_card": "docs/etude-ml/phase-5.md"
+  },
+  "vit_crop_leaf_diseases": {
+    "version": "agropilot-legacy-1",
+    "runtime": "transformers_pytorch",
+    "stage": "legacy",
+    "artifact_path": "models/served/03-crop-leaf-diseases-vit",
+    "legacy_path": "app/models/models-ml/03-crop-leaf-diseases-vit",
+    "files": {
+      "config.json": "f034b843233d377044663dedf8269549b52a89f8e44928c997638e0b2511f6ea",
+      "preprocessor_config.json": "a34861a24e781942424ad790b82bc99348404a2e64ea882de88c40905851698d",
+      "model.safetensors": "1f91c9032e290d145bec27d8b82439bc9ea189f4c72923740daf4113990314b2"
+    },
+    "classes": [
+      "Corn___Common_Rust",
+      "Corn___Gray_Leaf_Spot",
+      "Corn___Healthy",
+      "Invalid",
+      "Potato___Early_Blight",
+      "Potato___Healthy",
+      "Potato___Late_Blight",
+      "Rice___Brown_Spot",
+      "Rice___Healthy",
+      "Rice___Leaf_Blast",
+      "Wheat___Brown_Rust",
+      "Wheat___Healthy",
+      "Wheat___Yellow_Rust"
+    ],
+    "preprocessing": {
+      "storage": "RGB JPEG quality 92",
+      "processor": {
+        "do_normalize": true,
+        "do_rescale": true,
+        "do_resize": true,
+        "image_mean": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "image_processor_type": "ViTImageProcessor",
+        "image_std": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "resample": 2,
+        "rescale_factor": 0.00392156862745098,
+        "size": {
+          "height": 224,
+          "width": 224
+        }
+      },
+      "use_fast": false
+    },
+    "thresholds": {
+      "service_minimum_confidence": 0.45,
+      "calibrated": false
+    },
+    "metrics": {
+      "public_test_common_classes_n": 20,
+      "public_test_common_classes_macro_f1": 0.7619
+    },
+    "provenance": {
+      "repository": "wambugu71/crop_leaf_diseases_vit",
+      "revision": "7d5b32bcd6f83a2f57e7e0346358fad276296877",
+      "training_independence_established": false
+    },
+    "model_card": "docs/etude-ml/phase-5.md"
+  },
+  "mobilenet_v8_pytorch": {
+    "version": "v8-study-seed42-epoch5",
+    "runtime": "pytorch",
+    "stage": "internal_candidate",
+    "artifact_path": "models/candidates/MobileNet-42.pt",
+    "entrypoint": "MobileNet-42.pt",
+    "files": {
+      "MobileNet-42.pt": "33e13aee3c8d5ab6b86158a0017b7ddd73efaf28122e862d27e3792bce778d94"
+    },
+    "classes": [
+      "cassava:bacterial_blight",
+      "cassava:brown_streak_disease",
+      "cassava:green_mottle",
+      "cassava:healthy",
+      "cassava:mosaic_disease",
+      "maize:gray_leaf_spot",
+      "maize:healthy",
+      "maize:leaf_blight_unspecified",
+      "maize:rust_unspecified"
+    ],
+    "preprocessing": {
+      "color": "EXIF transpose then RGB",
+      "pad": [
+        256,
+        256
+      ],
+      "pad_resampling": "Lanczos",
+      "jpeg_quality": 95,
+      "jpeg_subsampling": 0,
+      "resize": [
+        224,
+        224
+      ],
+      "resize_resampling": "bilinear",
+      "layout": "NCHW",
+      "dtype": "float32",
+      "scale": "1/255",
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "thresholds": {
+      "active_rejection": null,
+      "research_only": {
+        "temperature": 1.1143867425958927,
+        "threshold": 0.9020739626770597
+      }
+    },
+    "metrics": {
+      "public_test_n": 3287,
+      "crop_conditioned_macro_f1": 0.686,
+      "research_disease_recall": 0.5489111648807466,
+      "research_ood_rejected": 15,
+      "research_ood_n": 15
+    },
+    "provenance": {
+      "dataset": "agropilot-unified/v8",
+      "release_sha256": "9479d7d5354d914ad4ceff6c9940607654674113e1637a89b907801cd4bd2e30",
+      "training": "Comparative study MobileNet-42, epoch 5",
+      "checkpoint_sha256": "33e13aee3c8d5ab6b86158a0017b7ddd73efaf28122e862d27e3792bce778d94"
+    },
+    "model_card": "docs/etude-ml/phase-5.md"
+  },
+  "mobilenet_v8_onnx": {
+    "version": "v8-study-seed42-epoch5-opset17",
+    "runtime": "onnx",
+    "stage": "internal_candidate",
+    "artifact_path": "models/candidates/MobileNet-42-opset17.onnx",
+    "entrypoint": "MobileNet-42-opset17.onnx",
+    "files": {
+      "MobileNet-42-opset17.onnx": "b9ed98e345fa99e0fd9d8e93435963a9b0eb97f23a76b3254bbcc551640b1e23"
+    },
+    "classes": [
+      "cassava:bacterial_blight",
+      "cassava:brown_streak_disease",
+      "cassava:green_mottle",
+      "cassava:healthy",
+      "cassava:mosaic_disease",
+      "maize:gray_leaf_spot",
+      "maize:healthy",
+      "maize:leaf_blight_unspecified",
+      "maize:rust_unspecified"
+    ],
+    "preprocessing": {
+      "color": "EXIF transpose then RGB",
+      "pad": [
+        256,
+        256
+      ],
+      "pad_resampling": "Lanczos",
+      "jpeg_quality": 95,
+      "jpeg_subsampling": 0,
+      "resize": [
+        224,
+        224
+      ],
+      "resize_resampling": "bilinear",
+      "layout": "NCHW",
+      "dtype": "float32",
+      "scale": "1/255",
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "thresholds": {
+      "active_rejection": null,
+      "research_only": {
+        "temperature": 1.1143867425958927,
+        "threshold": 0.9020739626770597
+      }
+    },
+    "metrics": {
+      "public_test_n": 3287,
+      "crop_conditioned_macro_f1": 0.686,
+      "research_disease_recall": 0.5489111648807466,
+      "research_ood_rejected": 15,
+      "research_ood_n": 15
+    },
+    "provenance": {
+      "dataset": "agropilot-unified/v8",
+      "release_sha256": "9479d7d5354d914ad4ceff6c9940607654674113e1637a89b907801cd4bd2e30",
+      "training": "Comparative study MobileNet-42, epoch 5",
+      "checkpoint_sha256": "33e13aee3c8d5ab6b86158a0017b7ddd73efaf28122e862d27e3792bce778d94"
+    },
+    "model_card": "docs/etude-ml/phase-5.md"
+  }
+}
